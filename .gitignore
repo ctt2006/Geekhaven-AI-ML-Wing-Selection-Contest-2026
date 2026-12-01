@@ -1,0 +1,59 @@
+# ===== 数据：不上传 Kaggle 原始数据 =====
+data/**
+
+# ===== 运行产物：日志、缓存、预测、图表 =====
+logs/**
+outputs/**
+submissions/**
+
+# ===== 课程材料：封面注明不得上传公开网络 =====
+exp-challenge-2026.pdf
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.ipynb_checkpoints/
+.venv/
+venv/
+env/
+.env
+.env.*
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ===== 模型/数组/大文件 =====
+*.pkl
+*.pickle
+*.joblib
+*.npy
+*.npz
+*.pt
+*.pth
+*.ckpt
+*.h5
+*.onnx
+*.model
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+
+# ===== 编辑器/系统 =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== 临时文件 =====
+*.log
+*.tmp
+*.bak
