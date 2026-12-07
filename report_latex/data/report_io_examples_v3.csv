@@ -1,0 +1,9 @@
+﻿split,id,name_clean,category,brand,rating,pack_of,predicted_price,true_price
+validation,6666,Smartcraft Generic Netted Art Cloth Pencil Box,Toys & School Supplies > School Supplies > Geometry & Pencil Boxes > Smartcraft ,__missing__,,1.0,61.53,41.0
+validation,17360,Gran Cotton Bath Towel,Home Furnishing > Bath Linen > Towels,gran,,1.0,504.8,550.0
+validation,7520,Amardeep PP Collapsible Wardrobe,Furniture > Kids Room Furniture > Kids Storage > Collapsible Wardrobes > Amardee,amardeep,,1.0,4465.23,2500.0
+validation,11367,Furnstyl Maxwell Fabric 1 Seater Sofa,Furniture > Living Room > Sofas & Sectionals,furnstyl,,1.0,20099.33,18000.0
+validation,11460,Durian Laze/3 Leather 3 Seater Sofa,Furniture > Living Room > Sofas & Sectionals,durian,,1.0,75702.7,141375.0
+test,18207,Zikrak Exim Women Wedges,Zikrak Exim Women Wedges,zikrak exim,,2.0,790.0,
+test,6951,ETTI Wood Necklace,Jewellery > Necklaces & Chains > Necklaces,etti,,1.0,212.83,
+test,4266,"Vinnis Pretty Please Metal, Acrylic, Alloy Necklace",Jewellery > Necklaces & Chains > Necklaces,vinnis,2.5,1.0,326.53,

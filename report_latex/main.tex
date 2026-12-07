@@ -1,0 +1,1640 @@
+% !TEX program = xelatex
+% ============================================================
+%  《数据科学导论》Task 2 实验报告（LaTeX 源码）
+%  编译方式：xelatex main.tex 两次；或 latexmk -xelatex main.tex
+%  说明：所有图片位于 figures/，样例表位于 data/。
+% ============================================================
+\documentclass[11pt,a4paper,fontset=fandol]{ctexart}
+
+\usepackage{geometry}
+\geometry{left=2.35cm,right=2.35cm,top=2.55cm,bottom=2.35cm,headheight=15pt}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array,multirow,makecell}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit}
+\usepackage{url}
+\usepackage{pdflscape}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={电商商品价格回归预测：从混淆文本解析到异构模型融合},
+  pdfauthor={数据科学导论 Task 2 实验报告},
+  pdfsubject={Geekhaven AI/ML Wing Selection Contest 2026},
+  pdfkeywords={电商价格预测, 凯撒解密, Ruby 哈希解析, 目标编码, 梯度提升, 多模态融合, RMSE}
+}
+\usepackage{cleveref}
+\crefname{table}{表}{表}
+\Crefname{table}{表}{表}
+\crefname{figure}{图}{图}
+\Crefname{figure}{图}{图}
+\crefname{equation}{式}{式}
+\Crefname{equation}{式}{式}
+\crefname{section}{节}{节}
+\Crefname{section}{节}{节}
+\crefname{subsection}{小节}{小节}
+\Crefname{subsection}{小节}{小节}
+
+% ---------- 颜色与版式 ----------
+\definecolor{deepblue}{HTML}{1F3A5F}
+\definecolor{accent}{HTML}{B03A2E}
+\definecolor{lightgray}{HTML}{F4F6F8}
+\definecolor{rulegray}{HTML}{D5DBDB}
+\definecolor{softgreen}{HTML}{2E6B4F}
+
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\best}[1]{\textbf{#1}}
+
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0.25em}
+\linespread{1.32}
+\setcounter{tocdepth}{2}
+
+\ctexset{
+  section/format = \Large\heiti\bfseries\color{deepblue},
+  subsection/format = \large\heiti\bfseries\color{deepblue},
+  subsubsection/format = \normalsize\heiti\bfseries\color{deepblue},
+  paragraph/format = \normalsize\heiti
+}
+
+\captionsetup{font=small,labelfont=bf,labelsep=quad}
+\setlist[itemize]{leftmargin=2.1em,itemsep=0.18em,topsep=0.25em}
+\setlist[enumerate]{leftmargin=2.2em,itemsep=0.18em,topsep=0.25em}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{deepblue}《数据科学导论》Task 2 实验报告}
+\fancyhead[R]{\small\color{deepblue}Geekhaven AI/ML 2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+\lstset{
+  basicstyle=\ttfamily\scriptsize,
+  breaklines=true,
+  columns=fullflexible,
+  frame=single,
+  rulecolor=\color{rulegray},
+  backgroundcolor=\color{lightgray},
+  keywordstyle=\color{deepblue}\bfseries,
+  commentstyle=\color{softgreen},
+  stringstyle=\color{accent},
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+  numbersep=6pt,
+  showstringspaces=false,
+  captionpos=b,
+  tabsize=4
+}
+
+\newtcolorbox{keybox}[1][]{
+  colback=deepblue!4,colframe=deepblue!65!black,
+  fonttitle=\bfseries,title=#1,breakable,
+  boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt
+}
+\newtcolorbox{warnbox}[1][]{
+  colback=orange!5,colframe=orange!75!black,
+  fonttitle=\bfseries,title=#1,breakable,
+  boxrule=0.6pt,arc=2pt,left=6pt,right=6pt,top=4pt,bottom=4pt
+}
+\newtcolorbox{logbox}{
+  colback=black!2,colframe=black!30,
+  fontupper=\ttfamily\scriptsize,
+  left=4pt,right=4pt,top=3pt,bottom=3pt
+}
+
+\tikzset{
+  flowbox/.style={
+    draw=deepblue!55,fill=deepblue!4,rounded corners=2pt,
+    align=center,text width=2.16cm,minimum height=0.92cm,font=\footnotesize
+  },
+  flowarrow/.style={-{Latex[length=2mm]},thick,draw=deepblue!70}
+}
+
+% ---------- 个人信息（已按提交信息填写） ----------
+\newcommand{\StudentName}{陈天添}
+\newcommand{\StudentID}{PB23000073}
+\newcommand{\TeamInfo}{单人独立完成}
+\newcommand{\ReportDate}{2026 年 12 月 8 日}
+
+\begin{document}
+\sloppy
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\arraystretch}{1.18}
+
+% ============================================================
+% 封面
+% ============================================================
+\begin{titlepage}
+\thispagestyle{empty}
+\centering
+\vspace*{1.2cm}
+
+{\heiti\zihao{3}《数据科学导论》}\\[0.45em]
+{\heiti\zihao{2} Task 2 实验报告}\\[1.5em]
+
+\rule{\textwidth}{1.2pt}\\[0.9em]
+{\heiti\zihao{1} 电商商品价格回归预测}\\[0.5em]
+{\heiti\zihao{4} ——从混淆文本解析到异构模型融合}\\[0.8em]
+\rule{\textwidth}{1.2pt}\\[2.0em]
+
+\begin{tabular}{@{}p{3.6cm}p{8.6cm}@{}}
+\large 比赛名称 & \large Geekhaven AI/ML Wing Selection Contest 2026 \\
+\large 比赛平台 & \large Kaggle \\
+\large 任务类型 & \large 表格/文本多模态回归（价格预测） \\
+\large 评价指标 & \large RMSE（越低越好） \\
+\large 成员信息 & \large \StudentName（\StudentID）\\
+\large 团队情况 & \large \TeamInfo \\
+\large 完成日期 & \large \ReportDate \\
+\end{tabular}
+
+\vfill
+{\small\color{gray} 课程：数据科学导论 \quad 2026 年 12 月}
+\end{titlepage}
+
+% ============================================================
+% 摘要
+% ============================================================
+\section*{摘要}
+\addcontentsline{toc}{section}{摘要}
+
+本文围绕 Kaggle 竞赛 \emph{Geekhaven AI/ML Wing Selection Contest 2026} 的电商商品价格回归任务，完整记录从数据审计、混淆文本还原、Ruby 规格解析、折内特征工程，到多类异构模型训练、消融调参与融合校准的实验过程。训练集共 15{,}937 条、测试集 3{,}985 条，目标字段为 \code{price}，评价指标为 RMSE。探索性分析发现四类关键异常：价格极度右偏（原始偏度 30.7750，\code{log1p} 后 1.6000）；商品名称与描述被随机噪声串和多偏移凯撒加密污染；\code{specs} 使用 Ruby 哈希语法而非标准 JSON；类目为 1--5 级 \code{>>} 层级且 \code{rating} 有 90.95\% 为缺失标记。针对这些异常，本文实现了自适应凯撒解密、Ruby 语法兼容解析、多级类目拆分、数值规格抽取，并在每个外层折内部构建 204 维零泄露特征（基础 19 维、文本 SVD 80 维、规格 65 维、嵌套目标编码与交互 40 维）。随后训练并比较 Ridge、LightGBM、XGBoost、CatBoost、PyTorch ResMLP、DeepMM、ModernBERT、RealMLP-TD 等 13 个可用单模，通过特征消融、Optuna 与人工对照实验完成调参，最后用嵌套 5 折凸权重、原始/对数空间混合与无偏校准得到 Ensemble v3。最终补交成绩为 Public \best{1846.14633}、Private \best{2071.61700}、双榜均值 \best{1958.88167}，在 18 次提交中取得最优双榜均值；相对 Ridge 基线的 Private RMSE 降低约 17.8\%。报告同时保留了一次过正则化导致线上崩溃的反面案例，并对 Fold 0 极端高价样本造成的本地 RMSE 膨胀作了定量诊断。
+
+\vspace{0.6em}
+\noindent\textbf{关键词：} 电商价格预测；凯撒解密；Ruby 哈希解析；嵌套目标编码；梯度提升；多模态融合；RMSE
+
+\vspace{0.8em}
+
+
+\newpage
+{\small
+\tableofcontents
+}
+\newpage
+
+% ============================================================
+\section{项目概况与任务定义}
+% ============================================================
+
+\subsection{比赛背景与数据概况}
+
+本次实验参加 Kaggle 竞赛 \emph{Geekhaven AI/ML Wing Selection Contest 2026}~\cite{kaggle}，任务是根据商品页面中的名称、类目、描述、评分、品牌与规格信息预测商品价格。数据描述中反复出现 \code{Flipkart}、\code{Rs.} 等标记，可判断其对应印度电商场景；本文按原始计价单位 Rs.\ 报告误差，不做汇率换算。比赛已经结束，但平台支持 Late Submission。本报告使用补交后的 Public/Private 分数作为成绩记录；由于是补交，正式排行榜名次以 Kaggle 页面显示为准。
+
+数据实际规模与课程课件中的字段说明略有差异：训练集 15{,}937 行 $\times$ 8 列，测试集 3{,}985 行 $\times$ 7 列，二者约为 80/20 划分；训练集比课件说明多出一个实际存在的 \code{name} 字段。测试集不含 \code{price}，提交文件需按 \code{id,price} 两列输出。经核对，\code{test.id} 与 \code{sample\_submission.id} 的顺序完全一致，训练集与测试集的 \code{id} 无重叠。
+
+\begin{table}[H]
+\centering\small
+\caption{项目基本信息}
+\label{tab:basic-info}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}X@{}}
+\toprule
+项目 & 内容 \\
+\midrule
+比赛名称 & Geekhaven AI/ML Wing Selection Contest 2026 \\
+比赛网址 & \href{https://www.kaggle.com/competitions/geekhaven-ai-ml-wing-selection-contest-2026}{Kaggle 比赛主页} \\
+任务 & 电商商品价格回归预测 \\
+训练集 & 15{,}937 行 $\times$ 8 列（\code{id,name,category,}\newline\code{price,description,}\newline\code{rating,brand,specs}）\\
+测试集 & 3{,}985 行 $\times$ 7 列（无 \code{price}）\\
+样例提交 & 3{,}985 行 $\times$ 2 列，基准常数 1979.37 \\
+评价指标 & RMSE，越低越好 \\
+最终提交 & \code{sub\_20\_ensemble\_v3\_calibrated.csv} \\
+Public / Private & 1846.14633 / 2071.61700 \\
+双榜均值 & 1958.88167 \\
+课程截止 & 2026 年 12 月 8 日 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{问题定义}
+
+设训练集为
+\begin{equation}
+\mathcal{D}=\{(x_i,y_i)\}_{i=1}^{n},\qquad
+x_i=(t_i^{\text{name}},t_i^{\text{cat}},t_i^{\text{desc}},r_i,b_i,s_i),\qquad
+y_i=\text{price}_i>0,
+\end{equation}
+其中 $t_i^{\text{name}}$、$t_i^{\text{cat}}$、$t_i^{\text{desc}}$ 分别为名称、类目与描述文本，$r_i$ 为评分，$b_i$ 为品牌，$s_i$ 为规格。目标是学习映射
+\begin{equation}
+\hat f:\mathcal{X}\longrightarrow \mathbb{R}_{>0},\qquad
+\hat y_i=\hat f(x_i),
+\end{equation}
+使测试集上的均方根误差最小。该问题不是简单的表格回归，主要困难包括：
+
+\begin{itemize}
+  \item \textbf{高基数类别：}训练集有 5{,}267 个完整类目、3{,}097 个原始品牌，测试集中只有 44.30\% 的完整类目在训练集中出现过；
+  \item \textbf{信息缺失：}品牌缺失约 29.5\%，评分字段 90.95\% 为字符串 \code{No rating available}；
+  \item \textbf{文本被污染：}名称和描述同时被随机噪声串与多处不同偏移的凯撒加密污染，且描述中的价格数字被官方抹除；
+  \item \textbf{规格非标准：}\code{specs} 是 Ruby 哈希语法，标准 JSON 解析 100\% 失败；
+  \item \textbf{极端长尾：}价格最大值 571{,}230，最小值 35，原始偏度 30.7750，少数奢侈品主导了平方误差。
+\end{itemize}
+
+\subsection{评价指标 RMSE}
+
+竞赛使用均方根误差（Root Mean Squared Error, RMSE）：
+\begin{equation}
+\mathrm{RMSE}(y,\hat y)
+=\sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i-\hat y_i)^2}.
+\label{eq:rmse}
+\end{equation}
+RMSE 与目标同量纲，便于解释；平方项会放大大误差，因此对极端高价样本非常敏感。最小化 MSE 与最小化 RMSE 等价，因为平方根在非负区间上严格单调。除竞赛指标外，本文还报告对数空间 RMSE：
+\begin{equation}
+\mathrm{Log\text{-}RMSE}(y,\hat y)
+=\sqrt{\frac{1}{n}\sum_{i=1}^{n}\bigl(\log(1+y_i)-\log(1+\hat y_i)\bigr)^2},
+\label{eq:logrmse}
+\end{equation}
+它衡量相对误差，受极端值影响较小，适合诊断模型在常规价格段的表现。后文会同时给出“全 5 折 Raw-RMSE”和“Fold 1--4 Raw-RMSE”：前者包含 Fold 0 的 4 个孤立奢侈品，后者更接近常规商品分布。
+
+\subsection{团队分工与成绩记录}
+
+本项目由\StudentName{}单人独立完成，未组队；下表所有工作均由本人承担。
+
+\begin{table}[H]
+\centering\small
+\caption{团队成员分工（单人独立完成）}
+\label{tab:team}
+\begin{tabularx}{\textwidth}{@{}p{3.3cm}Xp{3.2cm}@{}}
+\toprule
+环节 & 主要工作 & 负责人 \\
+\midrule
+数据审计与 EDA & 缺失率、价格分布、文本加密规律、Ruby 规格语法排查 & \StudentName \\
+特征工程 & 凯撒解密、规格解析、类目拆分、204 维折内特征 & \StudentName \\
+树模型与调参 & Ridge、LightGBM、XGBoost、CatBoost、Optuna & \StudentName \\
+神经网络与融合 & ResMLP、DeepMM、ModernBERT、RealMLP、Ensemble & \StudentName \\
+报告与复现 & 图表、日志与报告整理 & \StudentName \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+最终成绩与提交概况如 \cref{tab:score-summary} 所示。需要强调：最终融合 v3 的 Public 分数并非全项目最低（最低为 DeepMM v3 的 1843.60928），Private 也不是全项目最低（最低为 LightGBM-Pow v2 的 2063.80240），但它的双榜均值 1958.88167 为 18 次提交中最优，且 Public 与 Private 的离散程度较小，因此被选为最终提交。
+
+\begin{table}[H]
+\centering\small
+\caption{最终成绩与提交概况（Late Submission）}
+\label{tab:score-summary}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+项目 & 数值 / 说明 \\
+\midrule
+最终提交文件 & \code{sub\_20\_ensemble\_v3\_calibrated.csv}（3{,}985 行，无 NaN）\\
+Public Score & \best{1846.14633} \\
+Private Score & \best{2071.61700} \\
+双榜均值 & \best{1958.88167}（18 次提交中最优）\\
+单模最佳 Public & DeepMM v3，1843.60928 \\
+单模最佳 Private & LightGBM-Pow v2，2063.80240 \\
+提交次数 & 18 次（含单模、融合、校准与对照版本）\\
+预测范围 & 74.48 -- 84{,}756.13 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\includegraphics[width=0.96\textwidth]{figures/1.png}
+\caption{Kaggle 补交记录（1.png，最新提交在上）。最上面一行 \code{sub\_20\_ensemble\_v3\_calibrated.csv} 的 Public 1846.14633、Private 2071.61700 为最终成绩；完整 18 次记录见第 7.2 节表 24，第二、三屏截图见附录 A。Late Submission 页面不显示正式排行榜名次，正文以 Public/Private 分数记录成绩。}
+\label{fig:kaggle-1}
+\end{figure}
+
+% ============================================================
+\section{数据分析（EDA）}
+% ============================================================
+
+\subsection{字段结构与缺失情况}
+
+\begin{table}[H]
+\centering\small
+\caption{原始字段、缺失率与处理策略}
+\label{tab:fields}
+\begin{tabularx}{\textwidth}{@{}p{1.9cm}p{2.3cm}p{2.5cm}p{2.2cm}X@{}}
+\toprule
+字段 & 类型 & Train 缺失 & Test 缺失 & 处理策略 \\
+\midrule
+\code{id} & int & 0 & 0 & 仅用于对齐，不进入模型 \\
+\code{name} & object & 0 & 0 & 凯撒解密、去噪、长度/词数/数字统计 \\
+\code{category} & object & 0 & 0 & 按 \code{>>} 拆为 5 级 + 深度 + 叶节点 \\
+\code{price} & float & 0 & --- & 目标；\code{log1p} 或幂变换后训练 \\
+\code{description} & object & 0 & 0 & 解密、去重、截断、TF-IDF/SVD \\
+\code{rating} & object & 0（但 90.95\% 为缺失标记） & 0（90.04\%） & 转 \code{rating\_num} + \code{has\_rating} \\
+\code{brand} & object & 4{,}698（29.48\%） & 1{,}153（28.93\%） & 小写规范化 + \code{\_\_missing\_\_} + \code{has\_brand} \\
+\code{specs} & object & 11（0.07\%） & 1（0.03\%） & Ruby 哈希解析 + Top 25 规格键 + 数值抽取 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/eda_missing_rate.png}
+\caption{Train 与 Test 各字段缺失率对比。品牌缺失约三成，\code{specs} 缺失极少，其余字段结构完整。}
+\label{fig:missing}
+\end{figure}
+
+缺失处理遵循“保留样本、显式标记”的原则：没有删除任何一行。品牌缺失统一填为字符串 \code{\_\_missing\_\_}，同时增加二值 \code{has\_brand}；评分缺失不填 0，而是令 \code{rating\_num} 为 NaN、\code{has\_rating}=0，让树模型和神经网络自行学习“无评分”的含义；\code{specs} 为空时解析为空字典，后续规格列填 \code{\_\_missing\_\_}。这样既保留了缺失模式，也避免用均值填补制造虚假信息。
+
+\subsection{目标变量的长尾分布}
+
+\begin{table}[H]
+\centering\small
+\caption{训练集价格分布与对数变换后的统计量}
+\label{tab:price-stats}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+统计量 & 原始 \code{price} & \code{log1p(price)} \\
+\midrule
+最小值 & 35.00 & --- \\
+1\% 分位 & 120.00 & --- \\
+5\% 分位 & 199.00 & --- \\
+25\% 分位 & 350.00 & --- \\
+中位数 & 550.00 & --- \\
+75\% 分位 & 999.00 & --- \\
+90\% 分位 & 1{,}995.00 & --- \\
+95\% 分位 & 5{,}999.00 & --- \\
+99\% 分位 & 31{,}703.08 & --- \\
+最大值 & 571{,}230.00 & --- \\
+均值 & 1{,}979.3725 & 6.5395 \\
+标准差 & 7{,}621.7276 & 1.0727 \\
+偏度 & \best{30.7750} & \best{1.6000} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/eda_price_distribution.png}
+\caption{原始价格的长尾分布（左，横轴截断至 99\% 分位）与 \code{log1p(price)} 分布（右）。对数变换把偏度从 30.7750 降到 1.6000。}
+\label{fig:price-dist}
+\end{figure}
+
+表~\ref{tab:price-stats} 与图~\ref{fig:price-dist} 表明，价格分布不是近似正态，而是“低价主体 + 极少数奢侈品”的典型长尾。原始均值 1{,}979.37 远高于中位数 550，说明均值被高价样本严重拉扯；\code{log1p} 后分布接近单峰，但在 $\log(1+y)\approx 10$ 附近仍有第二簇，对应高端手表、家具与专业耳机。
+
+这一发现直接决定了两件事。第一，若直接在原始价格上做 MSE，损失会被少数百万级样本主导，模型容易牺牲大多数商品去拟合极端值；第二，竞赛指标仍是原始空间 RMSE，因此不能只优化对数误差，必须通过反变换校准、幂变换和融合来兼顾长尾。第 6 节会从数学上解释这一矛盾。
+
+\subsection{文本污染：噪声串与多偏移凯撒加密}
+
+名称和描述不是普通英文，而是“多个副本 + 随机噪声 + 不同凯撒偏移”的混合文本。例如：
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{文本解密前后示例（均为训练集真实样本）}
+\label{tab:text-examples}
+\begin{tabularx}{\textwidth}{@{}p{1.0cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+id & 原始片段（截断） & 解密/去噪后 \\
+\midrule
+19051 & \code{R60aAXhkPy JROGHQ JLUO Zrphq'v \ldots} & \code{GOLDEN GIRL Women's Shapewear} \\
+17663 & \code{EhIR64JYMvSelfca Vhoifduh Zre Women's \ldots} & \code{Selfcare Women's Thong Panty} \\
+114 & \code{D5Adqcz9vA Euhlwolqj DE011010/EE08 \ldots} & \code{Breitling AB011010/BB08 131S Chronomat 44 Analog Watch} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+污染模式可以概括为：
+\begin{enumerate}
+  \item 在词间或词头插入 7--10 位混合大小写数字噪声串，如 \code{R60aAXhkPy}、\code{YIccjQjaG}、\code{EhIR64JYMv}；
+  \item 同一标题/描述包含多个副本，每个副本施加不同的凯撒偏移（常见 $+3$、$+4$、$+5$，也有 $+0$ 或更大偏移）；
+  \item 噪声串可能与正常词粘连，如 \code{EhIR64JYMvSelfca}，需要先剥离前缀；
+  \item 描述中的 \code{Price: Rs.} 后面的数字已被官方抹除，仅留下空白，因此不存在“从描述直接读出价格”的泄露路径。
+\end{enumerate}
+
+第 3.2 节会给出完整的无监督还原算法。这里先强调：解密不是“可选的文本清洗”，而是恢复商品语义的前提。以 Breitling 为例，未解密文本中的品牌名是 \code{Euhlwolqj}，解密后才出现 \code{Breitling}；这类信息对高价奢侈品尤其关键。
+
+\subsection{Ruby 格式的规格字段}
+
+\code{specs} 的原始形式为：
+\begin{quote}\ttfamily\scriptsize\raggedright
+\{"product\_specification"=>[\{"key"=>"Number of Contents in Sales Package",\newline
+"value"=>"Pack of 1"\}, \{"key"=>"Fabric", "value"=>"Cotton"\}, \ldots]\}
+\end{quote}
+它使用 Ruby 的 \code{=>} 哈希火箭和 \code{nil}，不是标准 JSON。EDA 中直接调用 \code{json.loads} 时，训练集 15{,}926 条解析失败、11 条为空；测试集 3{,}984 条失败、1 条为空，失败率接近 100\%。这解释了为什么不能把 \code{specs} 当作普通 JSON 列处理。
+
+替换 \code{"key" => "value"} 为 \code{"key": "value"}、\code{nil} 为 \code{null} 后，解析成功率恢复到 100\%：
+\begin{itemize}
+  \item 训练集：15{,}856 条标准 JSON 解析成功，43 条为空规格，27 条为单字典，11 条为空串，合计 15{,}937 条，无解析失败；
+  \item 测试集：3{,}968 条标准 JSON 解析成功，10 条为空规格，6 条为单字典，1 条为空串，合计 3{,}985 条，无解析失败。
+\end{itemize}
+解析后共提取 35 个高频规格键，出现次数最高的包括 \code{type}（10{,}888）、\code{ideal for}（10{,}508）、\code{color}（8{,}658）、\code{occasion}（7{,}930）、\code{brand}（7{,}394）、\code{number of contents in sales package}（5{,}773）、\code{sales package}（5{,}346）、\code{model number}（5{,}092）、\code{pattern}（4{,}978）、\code{fabric}（4{,}961）、\code{pack of}（3{,}933）。这些键既包含类目语义，也包含包装数量、材质、尺寸等价格强相关因素。
+
+\subsection{类目、品牌与评分}
+
+\begin{table}[H]
+\centering\small
+\caption{类目层级、品牌与评分结构}
+\label{tab:cat-brand-rating}
+\begin{tabularx}{\textwidth}{@{}p{4.4cm}X@{}}
+\toprule
+项目 & 统计结果 \\
+\midrule
+类目层级深度 & 1 级 260 条；2 级 890 条；3 级 3{,}537 条；4 级 7{,}560 条；5 级 3{,}690 条 \\
+完整类目唯一数 & 训练集 5{,}267；测试集 1{,}797 \\
+测试类目覆盖率 & 测试集完整类目在训练集中出现过的比例 44.30\% \\
+品牌唯一数 & 原始 3{,}097 / 1{,}232；小写去空格后 2{,}986 / 1{,}200 \\
+测试品牌覆盖率 & 规范化品牌在训练集中出现过的比例 69.17\% \\
+评分缺失 & 训练集 14{,}495 条（90.95\%）为 \code{No rating available}；测试集 3{,}588 条（90.04\%） \\
+评分数值 & 非缺失部分范围 1.0--5.0，均值 3.820 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+类目不是简单的单层标签，而是 \code{>>} 分隔的 1--5 级树。测试集中超过一半的完整类目在训练集里没有出现过，这意味着“完整类目目标编码”会把大量样本打到全局均值；因此需要同时保留 \code{cat\_1}--\code{cat\_5}、\code{cat\_depth}、\code{cat\_leaf} 和 \code{category\_clean}，让模型可以在不同粒度上回退。品牌同理：原始唯一值多、缺失多、测试覆盖不足，必须做小写规范化并显式保留缺失标记。
+
+评分的问题更隐蔽：\code{rating} 列没有 NaN，但 90.95\% 是字符串 \code{No rating available}。若直接做标签编码，会把“无评分”误当成一个有顺序的类别；若直接 \code{to\_numeric}，则会得到 NaN。正确做法是拆成数值列 \code{rating\_num} 和二值列 \code{has\_rating}，让“有没有评分”和“评分是多少”成为两个独立信号。
+
+\subsection{EDA 结论}
+
+综合以上分析，得到四条对建模有直接影响的结论：
+\begin{enumerate}
+  \item 价格长尾必须处理，但评估仍在原始空间，目标变换与反变换校准要一起设计；
+  \item 文本必须先解密去噪，否则名称/描述中的品牌、型号、材质信息大部分不可用；
+  \item \code{specs} 是 Ruby 哈希，解析器必须兼容 \code{=>} 与 \code{nil}，并抽取包装数量、重量、尺寸等数值；
+  \item 类目和品牌都是高基数且测试覆盖不全，需要多级粒度、缺失标记和折内目标编码，不能做全局编码。
+\end{enumerate}
+
+% ============================================================
+\section{特征工程：从一行原始数据到 204 维模型输入}
+% ============================================================
+
+\subsection{总体流水线}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=0.42cm and 0.35cm]
+\node[flowbox] (raw) {原始一行\\8 个字段};
+\node[flowbox,right=of raw] (clean) {解密/去噪\\Ruby 解析\\类目拆分};
+\node[flowbox,right=of clean] (static) {静态特征\\G1 + 数值规格\\G3 基础};
+\node[flowbox,right=of static] (fold) {折内拟合\\TF-IDF+SVD\\嵌套目标编码};
+\node[flowbox,right=of fold] (matrix) {204 维\\模型输入};
+\node[flowbox,right=of matrix] (model) {13 个单模\\融合校准};
+\draw[flowarrow] (raw) -- (clean);
+\draw[flowarrow] (clean) -- (static);
+\draw[flowarrow] (static) -- (fold);
+\draw[flowarrow] (fold) -- (matrix);
+\draw[flowarrow] (matrix) -- (model);
+\end{tikzpicture}
+\caption{单行原始数据到模型输入的总体流程。严格来说，G2 的 SVD 与 G4 的目标编码必须在每个外层折的训练部分重新拟合，不能使用全量训练集。}
+\label{fig:pipeline}
+\end{figure}
+
+\subsection{文本凯撒解密与去噪}
+
+\subsubsection{噪声 token 识别}
+
+先按空白切分，再对每个 token 判断是否为随机噪声。判定条件为：长度 6--14、全部为字母或数字、同时包含数字/小写/大写，且大小写切换次数 \code{switches} 至少为 2。为了避免误删 \code{1080pHD}、\code{64GBBlack} 这类合法连写规格，代码把 \code{switches>=2} 作为硬性保护条件；对于不含数字的混合大小写 token，则要求更严格的 \code{switches>=3} 或 \code{>=4}。这一规则来自对 15{,}937 条标题的逐类观察，而不是拍脑袋的“长度大于 6 就删”。
+
+\subsubsection{粘连前缀剥离}
+
+噪声串常与正常词粘连，例如 \code{EhIR64JYMvSelfca}。代码用正则
+\begin{quote}\ttfamily\small
+\^{}([A-Za-z0-9]\{8,11\})([A-Z][a-z]\{2,\}.*)\$
+\end{quote}
+匹配“8--11 位字母数字前缀 + 大写字母开头的正常词”，并且仅当前缀本身被 \code{is\_noise\_token} 判定为噪声时才剥离。这样既救回了 \code{Selfcare}，又不会破坏 \code{AB011010/BB08} 这类型号。
+
+\subsubsection{26 偏移自适应解密}
+
+对每个由噪声串切分出的文本块，枚举 26 个凯撒偏移 $s=0,\ldots,25$，用英文字母频率对数似然和常见词命中率打分：
+\begin{equation}
+S(s)=\frac{1}{|L_s|}\sum_{c\in L_s}\log p_{\text{EN}}(c)
++\frac{2.5}{|W_s|}\sum_{w\in W_s}\mathbf{1}\bigl[w\in\mathcal{V}_{\text{common}}\bigr],
+\label{eq:caesar-score}
+\end{equation}
+其中 $L_s$ 是偏移 $s$ 解码后文本中的英文字母集合，$W_s$ 是单词集合，$p_{\text{EN}}$ 是标准英文字母频率，$\mathcal{V}_{\text{common}}$ 是手工整理的常见商品词表（如 \code{the}, \code{price}, \code{women}, \code{watch}, \code{cotton}, \code{leather} 等）。字母频率项负责整体可读性，常见词项负责把“看起来像英文但其实是错偏移”的候选压下去。
+
+搜索顺序优先测试高频偏移 $3,4,5,0,6,7,8,9,1,2$，其余偏移全部覆盖；若在 $s\in\{3,4,5,0\}$ 时得分已超过 $-2.35$，提前结束。这个阈值是在训练集上人工核验若干样本后确定的，目的是在保证还原质量的同时把 15{,}937 条文本的处理时间控制在约 2 分钟。
+
+\subsubsection{标题与描述的不同还原策略}
+
+\begin{itemize}
+  \item \textbf{标题（name）：}先把文本切成多个候选块，分别解密；然后只保留长度不低于 $\max(8,0.35\cdot L_{\max})$ 的候选，再从中选取得分最高者。这样可避免选中一个很短但“碰巧得分高”的碎片。
+  \item \textbf{描述（description）：}解密后按前 60 个字母数字字符的签名去重，保留长度 $\ge 12$ 且得分 $>-3.6$ 的段落，最后拼接。描述通常包含多个副本，去重后既能保留完整信息，又不会让重复段落主导 TF-IDF。
+\end{itemize}
+
+\subsubsection{还原效果}
+
+如 \cref{tab:text-examples} 所示，原本不可读的 \code{JROGHQ JLUO} 被还原为 \code{GOLDEN GIRL}，\code{Euhlwolqj} 被还原为 \code{Breitling}。这一步直接救回了大量品牌与型号信息；如果没有解密，后续的 \code{name\_first\_word}、文本 TF-IDF 和品牌补全都会建立在乱码上。需要说明的是，解密是逐行、无监督的，不使用任何价格标签，因此不会引入目标泄露。
+
+\subsection{Ruby \code{specs} 解析与规格抽取}
+
+解析器分两步。第一步做语法替换：
+\begin{lstlisting}[language=Python,caption={Ruby 哈希到 JSON 的兼容转换（核心逻辑）}]
+s_json = re.sub(r'"\s*=>\s*', '": ', s)
+s_json = re.sub(r':\s*nil\b', ': null', s_json)
+obj = json.loads(s_json)
+\end{lstlisting}
+若标准解析仍失败，则用正则回退，逐对抽取 \code{"key"=>"value"}。解析结果统一为小写键字典，并处理三种情况：\code{product\_specification} 是列表、是单个字典、或整个 \code{specs} 为空。训练集和测试集的解析失败数均为 0。
+
+在解析结果上抽取以下特征：
+\begin{itemize}
+  \item \code{specs\_kv\_count}：一条商品有多少个规格键，反映信息丰富度；
+  \item \code{num\_pack\_of}：从 \code{pack of}、\code{number of contents in sales package} 或标题中的 \code{pack/set/combo of N} 提取，范围限制在 1--500；缺失填 1；
+  \item \code{num\_weight\_g}：从 \code{weight} 提取数值并统一换算为克（kg$\times$1000，mg$/1000$），无法解析则为 NaN；
+  \item \code{num\_has\_warranty}、\code{num\_has\_certification}：是否含保修/认证字段；
+  \item Top 25 高频规格键各生成一个 \code{spec\_*} 类别列，值小写截断至 80 字符，缺失填 \code{\_\_missing\_\_}；
+  \item \code{specs\_text}：把所有键值拼成 \code{key: value | ...} 文本，供 TF-IDF、CatBoost 文本特征和 ModernBERT 使用。
+\end{itemize}
+
+Top 25 规格键是在训练集上统计的，测试集只做映射；这是唯一使用“全训练集”的统计量，但它只涉及字段名，不涉及目标值，因此不构成标签泄露。
+
+\subsection{类目、评分、品牌与数值规格}
+
+\subsubsection{多级类目}
+
+按 \code{>>} 拆分 \code{category}，得到 \code{cat\_1}--\code{cat\_5}、\code{cat\_depth}、\code{cat\_leaf} 和 \code{category\_clean}。不足 5 级的填 \code{\_\_MISSING\_\_}；\code{cat\_leaf} 是最末级，通常比 \code{cat\_1} 更接近具体商品类型。后续同时使用 5 级类目、叶节点和完整类目字符串，让不同模型选择不同粒度。
+
+\subsubsection{评分与品牌}
+
+\code{rating\_num} 用 \code{pd.to\_numeric(errors='coerce')} 得到，\code{No rating available} 自然变成 NaN；\code{has\_rating} 为是否非空。品牌先转小写、去首尾空格，再把空串和字符串 \code{nan} 统一为缺失；随后尝试用 \code{specs['brand']} 补全，最后仍需缺失的填 \code{\_\_missing\_\_}。日志显示 \code{specs} 补全实际挽回 0 条，说明品牌缺失不是简单的字段搬家，而是源数据本身没有；因此模型必须学会利用“品牌缺失”这一信号。
+
+\subsubsection{数值规格与关键词}
+
+从 \code{spec\_width}、\code{spec\_height}、\code{spec\_length} 提取首个数值；对包装数、重量、名称中的最大合理数字做 \code{log1p}；并构造 6 组领域关键词计数：
+\begin{itemize}
+  \item 奢侈手表：\code{breitling, cartier, tag heuer, rolex, omega, chronograph, automatic, swiss}；
+  \item 贵金属/珠宝：\code{gold, diamond, platinum, solitaire, 24k, 22k, 18k, sterling, carat}；
+  \item 人工/仿制珠宝：\code{artificial, imitation, alloy, brass, gold plated}；
+  \item 大件商品：\code{sofa, sectional, laptop, macbook, iphone, dslr, refrigerator, mattress}；
+  \item 高端材质：\code{genuine leather, pure silk, cashmere, titanium, sapphire, ceramic}；
+  \item 多件装：\code{pack of, set of, combo, pair of}。
+\end{itemize}
+这些关键词不是拍脑袋：它们来自 EDA 中价格最高/最低样本的对比，以及类目与规格中的高频词。它们为模型提供了“奢侈品/大件/多件装”的先验。
+
+\subsection{204 维折内特征：G1--G4}
+
+最终表格模型使用 204 维特征，分为四组。所有有监督变换（目标编码）和所有文本统计（TF-IDF、SVD）都只在当前外层折的训练部分拟合，再应用到验证集和测试集。
+
+\begin{table}[H]
+\centering\small
+\caption{204 维特征分组}
+\label{tab:feature-groups}
+\begin{tabularx}{\textwidth}{@{}p{1.3cm}p{2.3cm}rX@{}}
+\toprule
+组 & 名称 & 维度 & 内容 \\
+\midrule
+G1 & 基础特征 & 19 & 10 个数值特征（评分、是否有评分、类目深度、名称/描述长度与词数、名称数字数、规格键数、是否有品牌）+ 9 个类别 ID（5 级类目、叶节点、品牌、名称首词、名称前两词）\\
+G2 & 文本 SVD & 80 & 名称 TF-IDF+SVD 40 维；描述 TF-IDF+SVD 40 维 \\
+G3 & 规格与领域 & 65 & 16 个数值/关键词特征 + 25 个规格类别 ID + 规格文本 SVD 24 维 \\
+G4 & 目标编码与交互 & 40 & 12 个高基数类别 $\times$ (均值/标准差/频次) = 36 维 + 4 个交互特征 \\
+\midrule
+合计 & & \best{204} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{G1：基础特征与首词}
+
+10 个数值特征为 \code{rating\_num}, \code{has\_rating}, \code{cat\_depth}, \code{name\_clean\_len}, \code{name\_clean\_words}, \code{desc\_clean\_len}, \code{desc\_clean\_words}, \code{name\_digit\_cnt}, \code{specs\_kv\_count}, \code{has\_brand}。9 个类别特征为 \code{cat\_1}--\code{cat\_5}, \code{cat\_leaf}, \code{brand\_clean}, \code{name\_first\_word}, \code{name\_first\_2words}。名称首词和前两词是为了弥补部分奢侈品品牌缺失：例如标题以 \code{Breitling}、\code{Cartier} 开头时，即使 \code{brand} 列为空，首词仍然携带品牌信号。
+
+类别编码使用 \code{OrdinalEncoder(}\allowbreak
+\code{handle\_unknown='use\_encoded\_value',}\allowbreak
+\code{unknown\_value=-1)}，再整体 $+1$：未知类别变为 0，已知类别为 $1,\ldots,K$。这样得到的非负整数既可用于 LightGBM 的类别特征，也可直接作为 PyTorch 的 \code{Embedding} 索引。
+
+\subsubsection{G2：多域文本 TF-IDF + SVD}
+
+对名称、描述、规格文本分别做 TF-IDF：
+\begin{itemize}
+  \item 名称：\code{ngram\_range=(1,2)}, \code{max\_features=30000}, \code{min\_df=2}, \code{sublinear\_tf=True}；
+  \item 描述：同样设置，\code{min\_df=3}；
+  \item 规格：同样设置，\code{min\_df=2}。
+\end{itemize}
+然后分别做 \code{TruncatedSVD}：名称 40 维、描述 40 维、规格 24 维。SVD 把高维稀疏 TF-IDF 压缩为稠密语义向量：
+\begin{equation}
+X_{\text{tfidf}}\approx U_k\Sigma_k V_k^{\top},\qquad
+Z=U_k\Sigma_k\in\mathbb{R}^{n\times k}.
+\label{eq:svd}
+\end{equation}
+名称/描述 SVD 共 80 维进入 G2，规格 SVD 24 维进入 G3。SVD 只在当前折训练集上 \code{fit}，验证集和测试集只 \code{transform}；这是防止文本词表泄露的关键。
+
+\subsubsection{G3：规格数值、类别与规格 SVD}
+
+G3 包含 16 个数值/关键词特征（包装数、重量、保修、认证、宽高长、名称最大数字、6 组关键词计数）、25 个规格类别 ID 和 24 维规格 SVD，共 65 维。规格类别 ID 与 G1 的类别 ID 使用同一套编码逻辑；规格文本 SVD 则补充“材质、用途、型号”等语义。
+
+\subsubsection{G4：嵌套目标编码与交互}
+
+目标编码是最容易泄露的步骤。本文采用“外层 5 折 + 内层 4 折”的嵌套方案。对每个高基数类别列 $c$，平滑目标编码定义为
+\begin{equation}
+\mathrm{TE}_c(k)=\frac{n_k\bar y_k+m\bar y}{n_k+m},\qquad m=10,
+\label{eq:te}
+\end{equation}
+其中 $n_k$ 是类别 $k$ 的样本数，$\bar y_k$ 是该类别在训练部分的目标均值，$\bar y$ 是全局均值。$m=10$ 起到收缩作用：样本少的类别向全局均值靠拢，避免“一个样本一个均值”的过拟合。
+
+具体流程：
+\begin{enumerate}
+  \item 对当前外层折的训练部分，再做 4 折内层划分；
+  \item 对每个内层验证块，用其余 3 块计算 \cref{eq:te} 的映射，填入该块的编码值；
+  \item 这样外层训练集的每一行都有一个“没见过自己”的目标编码；
+  \item 外层验证集和测试集使用当前外层训练全集计算的映射；
+  \item 同时输出类别的频次 \code{freq\_*} 和目标标准差 \code{te\_std\_*}。
+\end{enumerate}
+{\raggedright
+12 个编码列为：\code{brand\_clean}、\code{name\_first\_word}、\code{cat\_1}、\code{cat\_2}、\code{cat\_3}、\code{cat\_leaf}；\newline
+\code{spec\_type}、\code{spec\_ideal\_for}、\code{spec\_material}、\code{spec\_base\_material}、\code{spec\_precious\_artificial\_jewellery}、\code{spec\_fabric}。每列 3 个统计量，共 36 维。\par
+}
+
+4 个交互特征为：
+\begin{align}
+\text{inter\_brand\_minus\_cat2} &= \mathrm{TE}(\text{brand})-\mathrm{TE}(\text{cat\_2}),\\
+\text{inter\_leaf\_minus\_cat1} &= \mathrm{TE}(\text{cat\_leaf})-\mathrm{TE}(\text{cat\_1}),\\
+\text{inter\_pack\_x\_catleaf} &= \log(1+\text{pack})+\mathrm{TE}(\text{cat\_leaf}),\\
+\text{inter\_rating\_diff\_cat2} &= \text{rating}-\overline{\text{rating}}_{\text{cat\_2}}.
+\end{align}
+它们分别表达“品牌相对二级类目的溢价”“叶节点相对一级类目的溢价”“包装数与类目均价的组合”“单品评分相对类目均值的偏差”。
+
+\subsection{单行样本的完整转化示例}
+
+以训练集 id=19051（GOLDEN GIRL 塑身衣）为例，说明一行原始数据如何变成模型输入：
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{单行样本从原始字段到模型输入的转化}
+\label{tab:one-row}
+\begin{tabularx}{\textwidth}{@{}p{2.1cm}>{\raggedright\arraybackslash}p{5.0cm}X@{}}
+\toprule
+阶段 & 输入/操作 & 输出 \\
+\midrule
+原始行 & \makecell[l]{\code{name=R60aAXhkPy JROGHQ...}\\\code{category=Clothing >> Women's ...}\\\code{rating=No rating available}\\\code{brand=GOLDEN GIRL}\\\code{specs=\{...\}}} & 8 个原始字段 \\
+文本 & 噪声 token 切分、粘连前缀剥离、26 偏移打分、标题选最佳候选 & \code{name\_clean=GOLDEN GIRL Women's Shapewear}；\code{desc\_clean=Key Features of ...} \\
+类目 & 按 \code{>>} 拆分 & \code{cat\_1=Clothing}, \code{cat\_2=Women's Clothing}, \ldots, \code{cat\_leaf=Shapewears}, \code{cat\_depth=4} \\
+评分/品牌 & \code{to\_numeric} + 缺失标记；品牌小写 & \code{rating\_num=NaN}, \code{has\_rating=0}, \code{brand\_clean=golden girl} \\
+规格 & Ruby 解析、Top 25 键、pack/weight & \code{num\_pack\_of=1.0}, \code{num\_weight\_g=NaN}, 25 个 \code{spec\_*} 列 \\
+折内特征 & 当前折 TF-IDF+SVD、内层 4 折目标编码 & G1 19 + G2 80 + G3 65 + G4 40 = \best{204 维} \\
+模型 & LightGBM/CatBoost/MLP 等 & 标量预测 $\hat y$（价格）\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+不同模型使用的输入形式略有差异，但都来自同一套清洗结果：
+\begin{itemize}
+  \item \textbf{树模型（LightGBM/XGBoost）：}直接使用 204 维稠密表，其中 34 个 \code{cat\_id\_*} 作为类别特征；
+  \item \textbf{CatBoost：}使用 170 个数值特征 + 34 个原始类别字符串 + 4 个未压缩文本字段（\code{name\_clean}, \code{category\_clean}, \code{specs\_text}, \code{desc\_short}）；
+  \item \textbf{ResMLP：}34 个类别 ID 做实体嵌入，170 个连续特征做标准化，拼接后输入残差 MLP；
+  \item \textbf{DeepMM：}在上述基础上增加每折 20{,}000 维 TF-IDF 稀疏文本分支；
+  \item \textbf{ModernBERT：}把结构化字段序列化为文本（商品名、品牌、类目、评分、包装、规格、描述），再加 15 维数值特征；
+  \item \textbf{RealMLP-TD：}使用 204 维表，34 个类别列以字符串形式声明。
+\end{itemize}
+
+\subsection{防泄露检查清单}
+
+\begin{table}[H]
+\centering\small
+\caption{特征工程中的拟合范围与泄露风险}
+\label{tab:leakage}
+\begin{tabularx}{\textwidth}{@{}p{3.4cm}p{3.7cm}p{3.2cm}X@{}}
+\toprule
+操作 & 拟合数据 & 应用数据 & 说明 \\
+\midrule
+固定 5 折 & 全训练集的目标分位桶 & 所有模型 & 只用于划分，不进入特征；所有模型共用同一 \code{folds.npy} \\
+TF-IDF 词表 & 外层训练折 & 外层验证折、测试集 & 验证/测试只 \code{transform} \\
+SVD 基 & 外层训练折的 TF-IDF & 外层验证折、测试集 & 只 \code{transform} \\
+目标编码 & 外层训练折的内层 3/4 & 内层验证、外层验证、测试 & 外层训练行走内层 OOF；验证/测试用外层训练全集映射 \\
+缺失值/标准化 & 外层训练折 & 外层验证折、测试集 & 中位数、均值/方差均只来自训练折 \\
+融合权重 & OOF 预测与训练标签 & 测试集 & 用 5 折嵌套权重；测试集不参与权重拟合 \\
+校准系数 & OOF Fold 1--4 & OOF/测试 & 只选一个标量 $s$，避免过拟合 Fold 0 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+需要诚实指出两个“弱乐观”点：第一，融合权重和校准系数是在 OOF 上选择的，虽然用了嵌套折，仍可能对本地验证分布有轻微过拟合；第二，固定折的分层桶使用了目标值，但这是划分策略，不是特征，且所有模型共用同一划分，不会造成跨折标签泄露。报告在第 7.5 节用 Fold 0 的极端样本说明：本地 OOF 与线上分数并不总是一致，因此不能把本地 CV 当成唯一标准。
+
+% ============================================================
+\section{模型选择依据与原理}
+% ============================================================
+
+\subsection{为什么使用多类异构模型}
+
+同一套 204 维特征，不同模型会看到不同的结构。Ridge 擅长在高维稀疏文本上做稳定的线性组合；LightGBM/XGBoost 擅长表格特征的非线性交互与阈值切分；CatBoost 能直接消费原始类别和文本，不需要事先做目标编码；实体嵌入 MLP 可以把高基数类别映射到连续空间；ModernBERT 能利用预训练语言先验理解商品标题与描述；RealMLP-TD 则代表了近年表格深度学习的强基线。它们的误差相关性较低，融合后可以降低方差。
+
+模型选择遵循三个标准：
+\begin{enumerate}
+  \item \textbf{归纳偏置互补：}线性、树、嵌入网络、Transformer 至少覆盖四类不同假设；
+  \item \textbf{单折成本可接受：}在 16 GB 内存、6 GB 显存的笔记本上，单个模型 5 折可在数十分钟到数小时内完成；
+  \item \textbf{输出可融合：}所有模型最终都输出原始价格 $\hat y$，或输出对数价格 $\hat z$ 后经 \code{expm1} 反变换，保证融合在同一尺度上进行。
+\end{enumerate}
+
+\subsection{Ridge 线性基线}
+
+Ridge 是带 $L_2$ 正则的线性回归。给定设计矩阵 $X\in\mathbb{R}^{n\times d}$ 和目标 $y$，其目标为
+\begin{equation}
+\hat\beta=\arg\min_{\beta}\;\|y-X\beta\|_2^2+\alpha\|\beta\|_2^2,
+\label{eq:ridge}
+\end{equation}
+闭式解为 $\hat\beta=(X^\top X+\alpha I)^{-1}X^\top y$（实际用 \code{lsqr} 求解，不显式求逆）。Ridge 的输出是特征的线性组合，形式简单，但在“高维稀疏 TF-IDF + One-Hot”场景下非常强：它能稳定地给稀有词、品牌和类目分配权重，且训练成本低。
+
+本项目有两个 Ridge 版本：
+\begin{itemize}
+  \item \textbf{Ridge v1：}名称词级 TF-IDF 25{,}000 维、描述 40{,}000 维、规格 15{,}000 维，加上类目/规格 One-Hot 与 17 个数值特征；每折特征矩阵约 74{,}800 维。
+  \item \textbf{Ridge v2：}名称词级 30{,}000 维、名称字符级 \code{char\_wb (3,5)} 18{,}000 维、描述 45{,}000 维、规格 18{,}000 维；每折约 100{,}800 维。字符级 n-gram 用于捕捉型号、材质词根和拼写变体。
+\end{itemize}
+两个版本都先对 \code{log1p(price)} 做回归，再 \code{expm1} 反变换并裁剪到合理区间。Ridge 的输出是单个实数，5 折测试预测取平均。
+
+\subsection{LightGBM}
+
+LightGBM 是梯度提升决策树（GBDT）的高效实现~\cite{lightgbm}。梯度提升的经典加法模型为~\cite{friedman}：
+\begin{equation}
+F_M(x)=F_0(x)+\nu\sum_{m=1}^{M}h_m(x),
+\label{eq:gbdt}
+\end{equation}
+其中 $\nu$ 是学习率，$h_m$ 是第 $m$ 棵树。对 MSE 损失，第 $m$ 步的负梯度就是残差 $r_i=y_i-F_{m-1}(x_i)$，因此每棵树都在拟合当前残差。LightGBM 采用 leaf-wise 生长、直方图分裂和 GOSS 采样，训练速度快，适合 204 维、1.6 万行的数据。
+
+本项目的 LightGBM 以 \code{log1p(price)} 为目标，类别列直接声明为 \code{categorical\_feature}，用 5 折 early stopping 选择树数。输出为 $\hat z$，经 \code{expm1} 得到价格。Optuna 搜索了学习率、叶子数、深度、最小叶样本、行/列采样和正则项，详见第 5.5 节。
+
+\subsection{XGBoost}
+
+XGBoost 同样属于 GBDT~\cite{xgboost}，但它的目标函数显式加入树复杂度惩罚，并用二阶泰勒展开近似损失：
+\begin{equation}
+\mathcal{L}^{(t)}=\sum_{i=1}^{n}l\bigl(y_i,\hat y_i^{(t-1)}+f_t(x_i)\bigr)
++\gamma T+\frac{1}{2}\lambda\|w\|_2^2,
+\label{eq:xgb}
+\end{equation}
+其中 $T$ 是叶子数，$w$ 是叶子权重。对 MSE，梯度为预测残差，二阶导为常数；XGBoost 用增益公式选择分裂，天然带有正则化。与 LightGBM 的 leaf-wise 不同，XGBoost 默认按深度生长，二者在偏差-方差上略有差异，融合时可以互补。
+
+本项目 XGBoost 也以 \code{log1p(price)} 为目标，8 轮 Optuna（每轮 2 折筛选）后做 5 折最终训练，输出同样经 \code{expm1} 反变换。
+
+\subsection{CatBoost}
+
+CatBoost 的核心是 ordered target statistics 和 oblivious trees~\cite{catboost}。对类别特征，它不会直接用全量训练集计算目标均值，而是按样本顺序构造“只看过去样本”的统计量，从而降低目标泄露；对文本特征，它可以把多个文本列作为 \code{text\_features} 直接输入，内部做分词与特征组合。相比 LightGBM/XGBoost，CatBoost 的优势在于：
+\begin{itemize}
+  \item 原生支持高基数类别，不需要外部目标编码；
+  \item 原生支持多列文本，能利用名称、类目、规格、描述中的词组合；
+  \item oblivious tree 结构对称，正则性强，适合中小规模表格。
+\end{itemize}
+
+本项目 CatBoost 使用 34 个原始类别列（5 级类目、叶节点、品牌、名称首词/前两词、25 个规格键）和 4 个文本列（\code{name\_clean}, \code{category\_clean}, \code{specs\_text}, \code{desc\_short}），数值列 170 个。v1 使用 2{,}800 棵树、学习率 0.05、早停 120；v2 使用 4{,}500 棵树、学习率 0.06、早停 200。输出为对数价格，反变换后得到价格。
+
+\subsection{PyTorch 实体嵌入 ResMLP}
+
+ResMLP 把 34 个类别 ID 映射为可学习嵌入，与 170 个标准化连续特征拼接，再经过残差全连接块。其前向形式可写为
+\begin{equation}
+h_0=[E_1(x_{\text{cat},1});\ldots;E_{34}(x_{\text{cat},34});x_{\text{num}}],\qquad
+h_{\ell+1}=h_\ell+\mathrm{MLP}_\ell(h_\ell),
+\label{eq:resmlp}
+\end{equation}
+最后接一个标量输出头。嵌入维度按类别基数自适应，隐藏层 512、dropout 0.35、学习率 $8\times10^{-4}$、权重衰减 $5\times10^{-4}$，最多 45 个 epoch，验证集 Log-RMSE 早停。ResMLP 的 Log-RMSE 为 0.48723，单模并不强，但它提供了与树模型不同的误差模式，后续融合中仍有价值。
+
+\subsection{DeepMM：三分支多模态网络}
+
+DeepMM v1 将三类输入分成三个分支：
+\begin{itemize}
+  \item \textbf{文本分支：}每折 20{,}000 维 TF-IDF，经 \code{Dropout} $\rightarrow$ \code{Linear(256)} $\rightarrow$ \code{LayerNorm} $\rightarrow$ \code{SiLU} $\rightarrow$ \code{Linear(128)} 压到 128 维；
+  \item \textbf{类别分支：}34 个实体嵌入拼接后经 Linear(128)+LayerNorm+SiLU；
+  \item \textbf{连续分支：}170 维标准化连续特征经 Linear(128)+LayerNorm+SiLU。
+\end{itemize}
+三个 128 维向量拼接成 384 维，经 fusion 层映射到隐藏维度，再堆叠若干 Pre-Norm SwiGLU 残差块：
+\begin{equation}
+\mathrm{SwiGLU}(h)=\mathrm{SiLU}(W_g h)\odot(W_v h),\qquad
+h_{\ell+1}=h_\ell+\mathrm{Dropout}\bigl(W_o\,\mathrm{Dropout}(\mathrm{SwiGLU}(\mathrm{LN}(h_\ell)))\bigr).
+\label{eq:swiglu}
+\end{equation}
+最后经 LayerNorm+SiLU+Linear 输出标量对数价格。
+
+v1 的深度对照实验显示，Depth=2（2 折平均 Log-RMSE 0.46199）优于 Depth=4（0.46650）和 Depth=6（0.47588）。这说明在 1.6 万条样本上，过深的网络并没有带来收益，反而更难优化。v1 最终 5 折 Log-RMSE 为 0.44942。
+
+v2 试图通过更强的文本正则（\code{min\_df=3}、\code{max\_features=15000}、\code{text\_dropout=0.55}、\code{text\_wd=2.5e-2}）抑制过拟合，结果把有用的稀有词（尤其是奢侈品型号）过滤掉，5 折 Log-RMSE 恶化到 0.46802，线上 Public/Private 也跌到 2548.92/3391.29。这是一个典型的“正则化过度”反面案例。
+
+v3 做了三处修正：恢复 \code{min\_df=2}、\code{max\_features=25000}；把文本分支收窄为 128$\rightarrow$64；新增一条从 TF-IDF 直接到输出的线性旁路（Wide 部分）：
+\begin{equation}
+\hat z=w_{\text{wide}}^\top x_{\text{tfidf}}+\mathrm{DeepBranch}(x_{\text{tfidf}},x_{\text{cat}},x_{\text{cont}}).
+\label{eq:wide-deep}
+\end{equation}
+Wide 旁路类似 Ridge，负责保留高频词的线性信号；Deep 分支只负责非线性修正。v3 的 5 折 Log-RMSE 为 0.44292，Private 提升到 2268.66，Public 1843.61，是全项目单模 Public 最低。
+
+\subsection{ModernBERT 端到端微调}
+
+ModernBERT 是近年提出的高效 Transformer 编码器~\cite{modernbert}。本项目把结构化字段序列化为：
+\begin{quote}\small
+\code{Product: \{name\} | Brand: \{brand\} | Category: \{category\} | Rating: \{rating\} | Pack: \{pack\} | Specs: \{specs\} | Description: \{desc\}}
+\end{quote}
+并将结构化字段放在前面，保证截断到 320 token 时不会丢失关键定价信息。编码器输出经 attention mask 均值池化，再与 15 维数值特征拼接，经 LayerNorm+Dropout+Linear(256)+GELU+Linear(1) 输出对数价格：
+\begin{equation}
+h=\frac{\sum_{t}m_t\,H_t}{\sum_t m_t},\qquad
+\hat z=\mathrm{MLP}([h;x_{\text{num}}]).
+\label{eq:modernbert}
+\end{equation}
+训练使用 \code{bf16}、batch size 12、梯度累积 2（等效 24）、backbone 学习率 $4\times10^{-5}$、head 学习率 $3\times10^{-4}$、cosine schedule、4 个 epoch。5 折 Log-RMSE 为 0.44035，单模表现不错，但 Private 2689.70，说明它对线上分布的外推不如树模型稳定。
+
+\subsection{RealMLP-TD 与未完成的 TabM-D}
+
+RealMLP-TD 是 PyTabKit 中基于“强预处理 + 预调参 MLP”的表格回归器~\cite{realmlp}，包含数值特征的分位数/标准化处理、类别嵌入、稳健的初始化与训练策略。本项目直接使用其默认配置，在 204 维表上做 5 折，34 个类别列以字符串声明。5 折 Log-RMSE 为 0.45339，单模 Public 1973.63、Private 2706.13。
+
+原计划还训练 TabM-D（2025），但由于高基数类别特征在该实现下过慢，训练在 RealMLP-TD 完成后被中途终止，未生成 \code{oof\_tabm.npy}。因此最终融合只包含 13 个可用单模，TabM-D 未计入结果。\code{logs/11\_tabm\_realmlp.log} 的最后一行保留了开始训练 TabM-D 的记录，可作为过程证据。
+
+\subsection{各模型的输出形式}
+
+\begin{table}[H]
+\centering\small
+\caption{各模型的训练目标、反变换与输出形式}
+\label{tab:output-forms}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{3.3cm}p{3.5cm}X@{}}
+\toprule
+模型 & 训练目标 & 反变换 & 输出 \\
+\midrule
+Ridge v1/v2 & \code{log1p(price)} & \code{expm1}，裁剪 & 价格标量 \\
+LightGBM & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+XGBoost & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+CatBoost v1/v2 & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+ResMLP & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+DeepMM v1/v3 & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+ModernBERT & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+RealMLP-TD & \code{log1p(price)} & \code{expm1} & 价格标量 \\
+LightGBM-Pow & $price^{p}$ & $\hat z^{1/p}$ & 价格标量 \\
+Ensemble v3 & OOF 价格/对数价格 & 加权混合 & 价格标量 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+所有单模都输出两个向量：长度为 15{,}937 的 OOF 预测（每折只预测验证部分）和长度为 3{,}985 的测试预测（5 折模型平均）。OOF 向量用于消融、融合权重和误差诊断；测试向量用于生成提交文件。融合模型只在这两个向量上做凸组合，不再重新训练单模。
+
+% ============================================================
+\section{训练、消融与调参}
+% ============================================================
+
+\subsection{统一实验协议}
+
+为保证所有模型可比，实验采用统一的 5 折划分：
+\begin{itemize}
+  \item 以 \code{log1p(price)} 的 20 个分位桶为分层变量，\code{StratifiedKFold(n\_splits=5, shuffle=True, random\_state=42)}；
+  \item 每折验证集约 3{,}187--3{,}188 行，训练集约 12{,}749--12{,}750 行；
+  \item 所有模型共用 \code{outputs/folds.npy}，不针对模型单独换折；
+  \item 早停只看当前折验证集的 Log-RMSE；测试集预测取 5 折平均；
+  \item 同时记录 Log-RMSE、全 5 折 Raw-RMSE、Fold 1--4 Raw-RMSE 和 $R^2(\log)$。
+\end{itemize}
+
+硬件环境为 Windows 11、i7-13620H（10 核 16 线程）、16 GB 内存、RTX 4050 Laptop 6 GB 显存；Python 3.13.5（Anaconda），PyTorch 2.11.0+cu126，LightGBM 4.7.0，XGBoost、CatBoost、Optuna、Transformers、PyTabKit 均为可用的 GPU/CPU 版本。
+
+\subsection{目标变换与损失对照}
+
+\begin{table}[H]
+\centering\small
+\caption{Ridge 上的目标变换与正则化对照（固定 5 折）}
+\label{tab:target-transform}
+\begin{tabularx}{\textwidth}{@{}lrrX@{}}
+\toprule
+实验 & Log-RMSE & 全 5 折 Raw-RMSE & 备注 \\
+\midrule
+原始 \code{price} + MSE，$\alpha=3.0$ & --- & \best{5662.9956} & 直接回归原始价格 \\
+\code{log1p} + MSE，$\alpha=0.5$ & 0.45892 & \best{5465.7988} & 按 Raw-RMSE 选出的最优 $\alpha$ \\
+\code{log1p} + MSE，$\alpha=1.0$ & 0.45239 & 5478.4853 & \\
+\code{log1p} + MSE，$\alpha=2.0$ & \best{0.45018} & 5507.6786 & 按 Log-RMSE 最优 \\
+\code{log1p} + MSE，$\alpha=5.0$ & 0.45703 & 5574.6564 & \\
+\code{log1p} + MSE，$\alpha=10.0$ & 0.47086 & 5643.0159 & 欠拟合 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\cref{tab:target-transform} 给出了两个重要事实：
+\begin{enumerate}
+  \item 仅把目标从 \code{price} 换成 \code{log1p(price)}，Raw-RMSE 就从 5662.9956 降到 5465.7988，净改善 197.1968；这证明长尾处理是有效的。
+  \item Raw-RMSE 最优的 $\alpha=0.5$ 并不是 Log-RMSE 最优的 $\alpha=2.0$。若按 Log-RMSE 选参，会得到更“平滑”的模型，但 Raw-RMSE 反而变差。由于竞赛指标是 Raw-RMSE，本文最终按 Raw-RMSE 选择 $\alpha=0.5$，同时把 Log-RMSE 作为诊断指标，而不是选参唯一依据。
+\end{enumerate}
+
+\subsection{LightGBM 四阶段特征消融}
+
+\begin{table}[H]
+\centering\small
+\caption{LightGBM 特征消融（默认参数，固定 5 折）}
+\label{tab:ablation}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+阶段 & 特征数 & Log-RMSE & 全 5 折 Raw-RMSE & $\Delta$Log & $\Delta$Raw \\
+\midrule
+Stage 1：仅 G1 基础特征 & 19 & 0.56230 & 5636.31 & --- & --- \\
+Stage 2：+ 文本 SVD (G2) & 99 & 0.51624 & 5552.79 & $-0.04606$ & $-83.52$ \\
+Stage 3：+ 规格解析 (G3) & 164 & 0.46375 & 5454.17 & $-0.05249$ & $-98.62$ \\
+Stage 4：+ 目标编码/交互 (G4) & 204 & 0.45815 & 5433.02 & $-0.00560$ & $-21.15$ \\
+Stage 4 + Optuna 调参 & 204 & \best{0.44934} & \best{5430.61} & $-0.00881$ & $-2.41$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/model_comparison_v3.png}
+\caption{全部单模与 Ensemble v3 的 5 折 OOF 对比。左：Log-RMSE；右：常规 Fold 1--4 的 Raw-RMSE。融合模型在两种指标上均最好。}
+\label{fig:model-comparison}
+\end{figure}
+
+消融结果说明：
+\begin{itemize}
+  \item G2 文本 SVD 带来最大的单步 Log-RMSE 改善（$-0.04606$），证明解密后的名称/描述确实携带价格信号；
+  \item G3 规格解析的改善更大（$-0.05249$），说明 \code{pack\_of}、材质、尺寸、型号等结构化规格比纯文本更直接；
+  \item G4 目标编码与交互只带来 $-0.00560$ 的 Log-RMSE 改善，边际收益较小，但它对高基数品牌/类目有帮助，且是后续融合的多样性来源；
+  \item Optuna 调参在 204 维特征上只再降 $-0.00881$，说明特征工程是主要收益来源，调参是次要收益。这一点与很多“调参至上”的直觉相反。
+\end{itemize}
+
+\subsection{多模型横向对比}
+
+\begin{table}[H]
+\centering\scriptsize
+\caption{13 个可用单模与最终融合的 5 折 OOF 对比（按 Log-RMSE 排序；MaxPred 为 OOF 最大值）}
+\label{tab:model-comparison}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+模型 & Log-RMSE & $R^2(\log)$ & Raw-RMSE（全 5 折） & Raw-RMSE（Fold 1--4） & MaxPred \\
+\midrule
+Ridge v1（线性基线） & 0.45892 & 0.8170 & 5465.80 & 2468.99 & 79{,}276.6 \\
+Ridge v2（调参+字符） & 0.46156 & 0.8149 & 5467.30 & 2469.35 & 90{,}870.4 \\
+LightGBM（log1p） & 0.44934 & 0.8245 & 5430.61 & 2407.76 & 73{,}827.1 \\
+XGBoost（log1p） & 0.44637 & 0.8268 & 5448.41 & 2433.26 & 70{,}410.5 \\
+CatBoost v1（原生文本） & 0.41981 & 0.8468 & 5387.93 & 2301.53 & 92{,}330.7 \\
+CatBoost v2（4500 树） & \best{0.41583} & \best{0.8497} & \best{5371.68} & 2285.88 & 92{,}691.9 \\
+PyTorch ResMLP（浅层） & 0.48723 & 0.7937 & 5543.12 & 2585.75 & 66{,}069.4 \\
+DeepMM v1（SwiGLU） & 0.44942 & 0.8245 & 5578.56 & 2709.48 & 88{,}515.9 \\
+DeepMM v3（Wide\&Deep） & 0.44292 & 0.8295 & 5607.90 & 2878.88 & 107{,}443.2 \\
+LightGBM-Pow v1（$y^{0.3}$） & 0.46293 & 0.8138 & 5403.09 & 2344.24 & 86{,}837.7 \\
+LightGBM-Pow v2（$y^{0.4}$） & 0.47201 & 0.8064 & 5387.32 & 2292.53 & 83{,}625.0 \\
+ModernBERT-base & 0.44035 & 0.8315 & 5527.42 & 2543.72 & 52{,}837.7 \\
+RealMLP-TD（2024） & 0.45339 & 0.8214 & 5540.93 & 2611.97 & 45{,}332.0 \\
+\midrule
+Ensemble v3（校准） & \best{0.40151} & \best{0.8599} & \best{5347.91} & \best{2206.45} & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:model-comparison} 与图~\ref{fig:model-comparison} 显示：
+\begin{itemize}
+  \item \textbf{CatBoost v2 是最好的单模：}Log-RMSE 0.41583，$R^2(\log)$ 0.8497，全 5 折 Raw-RMSE 5371.68，均优于其他单模。它的优势来自原生类别 + 文本特征，以及 4{,}500 棵树充分收敛。
+  \item \textbf{LightGBM/XGBoost 处于第二梯队：}Log-RMSE 0.446--0.449，Raw-RMSE 5430--5448。它们训练快，是后续融合的主力。
+  \item \textbf{ResMLP 单模最弱：}Log-RMSE 0.48723，说明纯实体嵌入 MLP 在只有 1.6 万条样本、类别基数很高的表格上不如树模型；但它的误差模式与树模型不同，融合中仍被保留。
+  \item \textbf{ModernBERT 的 Log-RMSE 很好（0.44035），但全 5 折 Raw-RMSE 5527.42，Fold 1--4 Raw-RMSE 2543.72，线上 Private 2689.70}：它对常规价格段拟合好，但对极端高价的外推保守，说明“语言模型强”不等于“原始 RMSE 强”。
+  \item \textbf{DeepMM v3 的 Log-RMSE 0.44292，但全 5 折 Raw-RMSE 5607.90，Fold 1--4 2878.88}：它在 Log 指标和线上 Private 上有优势，却对 Fold 0 的极端样本更保守；这类“指标间冲突”正是融合需要解决的问题。
+  \item \textbf{Ensemble v3 在 Log-RMSE、Raw-RMSE、Fold 1--4 上均最优}：0.40151、5347.91、2206.45，说明凸组合确实降低了方差。
+\end{itemize}
+
+\subsection{调参过程与正反案例}
+
+\subsubsection{LightGBM：15 轮 Optuna}
+
+LightGBM 用 15 轮 Optuna，每轮在固定 5 折上训练并记录 Log-RMSE。完整结果如 \cref{tab:lgb-trials}，最优为 Trial 14：学习率 0.02309、叶子数 122、深度 12、最小叶样本 27、行采样 0.9281、列采样 0.5448、$\alpha=1.3193$、$\lambda=0.1188$、3{,}500 棵树。5 折 Log-RMSE 0.44934，Raw-RMSE 5430.61。
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\caption{LightGBM Optuna 15 轮（每轮固定 5 折）}
+\label{tab:lgb-trials}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+Trial & Log-RMSE & Raw-RMSE & lr & leaves & depth & min\_child \\
+\midrule
+0 & 0.45406 & 5453.19 & 0.0336 & 123 & 11 & 34 \\
+1 & 0.46233 & 5483.96 & 0.0460 & 99 & 6 & 49 \\
+2 & 0.45292 & 5422.45 & 0.0305 & 81 & 9 & 21 \\
+3 & 0.45575 & 5437.12 & 0.0376 & 107 & 7 & 31 \\
+4 & 0.45048 & 5445.15 & 0.0219 & 123 & 12 & 43 \\
+5 & 0.46245 & 5493.32 & 0.0237 & 79 & 6 & 47 \\
+6 & 0.45696 & 5462.52 & 0.0427 & 48 & 12 & 41 \\
+7 & 0.45540 & 5450.64 & 0.0226 & 50 & 6 & 23 \\
+8 & 0.46120 & 5464.60 & 0.0295 & 83 & 6 & 42 \\
+9 & 0.45171 & 5456.36 & 0.0202 & 110 & 10 & 39 \\
+10 & 0.45425 & 5464.97 & 0.0281 & 86 & 12 & 48 \\
+11 & 0.44974 & 5453.02 & 0.0236 & 102 & 11 & 35 \\
+12 & 0.45187 & 5451.56 & 0.0255 & 123 & 12 & 46 \\
+13 & 0.45331 & 5503.19 & 0.0241 & 113 & 11 & 34 \\
+14 & \best{0.44934} & \best{5430.61} & 0.0231 & 122 & 12 & 27 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{XGBoost：8 轮 Optuna}
+
+XGBoost 用 8 轮 Optuna，每轮只在 Fold 0/1 上筛选，再做 5 折最终训练。最优 Trial 6 的 2 折平均 Log-RMSE 为 0.46228，参数为学习率 0.03103、深度 8、最小子权重 3.8449、行采样 0.8656、列采样 0.6091、$\alpha=0.3632$、$\lambda=1.8113$、3{,}000 棵树。最终 5 折 Log-RMSE 0.44637，Raw-RMSE 5448.41。
+
+\begin{table}[H]
+\centering\small
+\caption{XGBoost 8 轮 Optuna（2 折筛选）}
+\label{tab:xgb-trials}
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Trial & Log-RMSE（2 折） & lr & depth & min\_child\_weight \\
+\midrule
+0 & 0.46471 & 0.0433 & 8 & 12.7 \\
+1 & 0.46612 & 0.0702 & 7 & 12.0 \\
+2 & 0.47152 & 0.0359 & 5 & 4.3 \\
+3 & 0.46799 & 0.0344 & 6 & 5.0 \\
+4 & 0.46876 & 0.0536 & 5 & 9.3 \\
+5 & 0.47181 & 0.0663 & 6 & 2.6 \\
+6 & \best{0.46228} & 0.0310 & 8 & 3.8 \\
+7 & 0.46262 & 0.0360 & 8 & 14.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsubsection{CatBoost：从 v1 到 v2 的正向调参}
+
+CatBoost v1 使用 2{,}800 棵树、学习率 0.05、早停 120，5 折 Log-RMSE 0.41981；v2 把树数上限提高到 4{,}500、学习率 0.06、早停 200，Log-RMSE 降到 0.41583，Public 从 2049.91651 降到 2007.31215，Private 从 2108.27457 降到 2067.68218。这是全项目最干净的正向调参案例：没有改特征，只是让模型在更多树上充分收敛，单模双榜同时改善。
+
+\begin{table}[H]
+\centering\small
+\caption{CatBoost 配置对比}
+\label{tab:catboost}
+\begin{tabularx}{\textwidth}{@{}p{3.6cm}rrrrX@{}}
+\toprule
+配置 & depth & $L_2$ & lr & 2 折/5 折 Log-RMSE & 说明 \\
+\midrule
+配置 0 & 6 & 3.0 & 0.05 & 0.44211（2 折） & 被选为 v1 配置 \\
+配置 1 & 7 & 5.0 & 0.04 & 0.44364（2 折） & 更深、更强正则，略差 \\
+配置 2 & 7 & 10.0 & 0.04 & 0.44900（2 折） & 正则过强 \\
+v1 最终 & 6 & 3.0 & 0.05 & \best{0.41981}（5 折） & 2{,}800 树 \\
+v2 最终 & 6 & 3.0 & 0.06 & \best{0.41583}（5 折） & 4{,}500 树，早停 200 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsubsection{DeepMM：深度对照与过正则化反例}
+
+\begin{table}[H]
+\centering\small
+\caption{DeepMM 深度/正则对照}
+\label{tab:deepmm}
+\begin{tabularx}{\textwidth}{@{}p{4.8cm}rrX@{}}
+\toprule
+配置 & 2 折/5 折 Log-RMSE & Raw-RMSE（全 5 折） & 结论 \\
+\midrule
+Depth 2, W256（v1 最优） & \best{0.46199}（2 折） & --- & 浅层最优 \\
+Depth 4, W384 & 0.46650（2 折） & --- & 更深略差 \\
+Depth 6, W384 & 0.47588（2 折） & --- & 明显过深 \\
+Depth 4, W512 & 0.47190（2 折） & --- & 更宽也未改善 \\
+v1 最终 5 折 & 0.44942 & 5578.56 & 作为融合候选 \\
+v2 强正则 5 折 & 0.46802 & 6080.01 & 反面案例 \\
+v3 Wide\&Deep 5 折 & \best{0.44292} & 5607.90 & 逆转 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+v2 的失败不是“正则化没用”，而是“正则化位置和强度错了”。它同时做了四件事：
+\begin{enumerate}
+  \item 把 \code{min\_df} 从 2 提到 3；
+  \item 把 \code{max\_features} 从 20{,}000 降到 15{,}000；
+  \item 把 \code{text\_dropout} 从 0.35 提到 0.55；
+  \item 把文本分支权重衰减从 $5\times10^{-3}$ 提到 $2.5\times10^{-2}$。
+\end{enumerate}
+这四条叠加起来，等价于把“稀有但高价值的型号词”几乎全部丢掉。奢侈品手表、限量耳机、设计师家具往往只出现一两次，\code{min\_df=3} 会直接过滤掉这些词；文本 dropout 0.55 又让剩余词有一半概率不参与训练。结果是训练集 MSE 下降得并不慢，但验证集 Log-RMSE 在 0.46--0.48 间震荡，早停点很早，5 折 Raw-RMSE 膨胀到 6080.01，线上 Private 3391.29。
+
+v3 的修正正好相反：恢复 \code{min\_df=2}、\code{max\_features=25000}；文本分支收窄到 128$\rightarrow$64；把 dropout 降到 0.35、文本权重衰减降到 $5\times10^{-3}$；新增 Wide 线性旁路。这样既保留了高频词的线性信号，又让深层分支只做小幅非线性修正。v3 的 Log-RMSE 降到 0.44292，Private 降到 2268.66，Public 1843.61，证明“先保证信息不被过滤，再谈正则化”比“一上来就强正则”更有效。
+
+\subsubsection{Ridge v2 与 LightGBM-Pow：本地与线上的错位}
+
+Ridge v2 加字符级 n-gram、减小 $\alpha$ 后，本地 Log-RMSE 反而从 0.45892 升到 0.46156，Raw-RMSE 从 5465.80 升到 5467.30；但 Kaggle Public 从 1891.35232 降到 1862.04593，Private 从 2519.83153 降到 2440.66374。这说明：
+\begin{itemize}
+  \item 本地 OOF 的 Fold 0 极端样本会放大 Raw-RMSE 的噪声，字符级特征对常规商品有帮助，却未必改善这 4 个孤立点；
+  \item 线上测试分布与本地验证分布不完全相同，单看本地 CV 可能错过在线上更稳的模型；
+  \item 因此最终融合没有只用本地 Log-RMSE 排序，而是把线上 Public/Private 作为外部校验，同时保留本地 Fold 1--4 作为常规分布诊断。
+\end{itemize}
+
+LightGBM-Pow 的 $p$ 搜索也出现类似错位。$p=0.2$ 的 Log-RMSE 最好（0.45691），$p=0.4$ 的 Raw-RMSE 最好（5387.32），但 $p=0.4$ 的 Log-RMSE 最差（0.47201）。这说明目标变换的“最优”取决于你看哪个指标；本文最终把 $p=0.4$ 的 LightGBM-Pow v2 纳入融合，因为它在 Raw-RMSE 和 Private 上更强。
+
+\begin{table}[H]
+\centering\small
+\caption{LightGBM 幂次目标变换搜索}
+\label{tab:power}
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$p$ & Log-RMSE & Raw-RMSE（全 5 折） & Raw-RMSE（Fold 1--4） \\
+\midrule
+0.20 & \best{0.45691} & 5409.16 & 2368.33 \\
+0.25 & 0.46014 & 5406.07 & 2355.58 \\
+0.30 & 0.46293 & 5403.09 & 2344.24 \\
+0.35 & 0.46649 & 5406.63 & 2345.54 \\
+0.40 & 0.47201 & \best{5387.32} & \best{2292.53} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{融合与校准}
+
+单模的误差并不完全相关，因此用凸组合可以降低方差。设第 $m$ 个模型在样本 $i$ 上的 OOF 预测为 $\hat y_{im}$，凸权重为 $w_m\ge0,\sum_m w_m=1$，则
+\begin{equation}
+\hat y_i^{\text{blend}}=\sum_{m=1}^{M}w_m\hat y_{im}.
+\label{eq:blend}
+\end{equation}
+权重通过 SLSQP 最小化 OOF MSE 得到，约束为非负且和为 1。为了避免在全部 OOF 上拟合权重造成过拟合，本文用嵌套 5 折：对每个外层折，只用其余 4 折的 OOF 拟合权重，再预测当前折；最终测试权重取 5 折平均。
+
+具体有三种方案：
+\begin{itemize}
+  \item \textbf{方案 A（原始空间）：}直接在价格空间最小化 MSE，权重偏向能拉高极端值的模型；
+  \item \textbf{方案 B（对数空间）：}在 $\log(1+y)$ 空间最小化 MSE，权重偏向相对误差稳定的模型；
+  \item \textbf{方案 C（稳健原始空间）：}剔除 Fold 0 的极端样本后，在原始空间拟合权重，避免 4 个奢侈品主导权重。
+\end{itemize}
+最终把 A 与 C 的原始空间权重各取 50\% 合并，再与 B 的对数空间预测做 70\%/30\% 混合：
+\begin{equation}
+\hat y_i=0.70\sum_m w_m^{\text{raw}}\hat y_{im}
++0.30\exp\!\Bigl(\sum_m w_m^{\text{log}}\log(1+\hat y_{im})\Bigr),
+\label{eq:final-blend}
+\end{equation}
+其中 $w^{\text{raw}}=0.5\bar w_A+0.5w_C$，$w^{\text{log}}=\bar w_B$。最后在 OOF Fold 1--4 上搜索一个标量 $s\in[1.00,1.10]$，令 $\hat y\leftarrow s\hat y$；v3 选出的 $s=1.000$，即不再缩放。
+
+\begin{table}[H]
+\centering\small
+\caption{Ensemble v3 的三种权重方案与最终结果}
+\label{tab:ensemble-schemes}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+方案 & Log-RMSE & Raw-RMSE（全 5 折） & Raw-RMSE（Fold 1--4） \\
+\midrule
+A：Nested 原始空间 & 0.40547 & 5349.67 & 2218.23 \\
+B：Nested 对数空间 & \best{0.39576} & 5383.42 & 2282.78 \\
+C：常规分布稳健 & 0.40939 & \best{5339.10} & \best{2186.15} \\
+\midrule
+最终 0.70A/0.30B 混合 & 0.40151 & 5347.91 & 2206.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\centering\small
+\caption{Ensemble v3 主要单模权重（只显示 $\ge0.005$ 的项）}
+\label{tab:ensemble-weights}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+模型 & 方案 A（Raw） & 方案 B（Log） & 方案 C（Robust） \\
+\midrule
+Ridge v2 & 0.142 & 0.096 & 0.159 \\
+XGBoost & 0.057 & --- & 0.033 \\
+CatBoost v1 & 0.005 & --- & 0.025 \\
+CatBoost v2 & \best{0.440} & \best{0.386} & \best{0.339} \\
+DeepMM v1 & 0.161 & 0.094 & 0.185 \\
+DeepMM v3 & 0.034 & 0.136 & --- \\
+ModernBERT & --- & 0.229 & --- \\
+RealMLP-TD & --- & 0.058 & --- \\
+LightGBM-Pow v2 & 0.160 & --- & 0.254 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+合并后的原始空间权重约为：CatBoost v2 0.3895、LightGBM-Pow v2 0.2066、DeepMM v1 0.1732、Ridge v2 0.1509、XGBoost 0.0452、DeepMM v3 0.0169、CatBoost v1 0.0152。可以看到，CatBoost v2 是绝对主力，LightGBM-Pow v2 和 DeepMM v1 提供长尾/非线性补充，Ridge v2 提供线性稳定项。
+
+% ============================================================
+\section{Loss 函数与目标变换原理}
+% ============================================================
+
+\subsection{为什么最小化 MSE/RMSE 能完成回归}
+
+对单个样本，设模型输出为 $c$，真实值为 $Y$。平方损失为 $(Y-c)^2$，其期望为
+\begin{equation}
+\mathbb{E}\bigl[(Y-c)^2\bigr]
+=\mathbb{E}[Y^2]-2c\,\mathbb{E}[Y]+c^2.
+\label{eq:mse-expand}
+\end{equation}
+对 $c$ 求导并令其为零：
+\begin{equation}
+\frac{\partial}{\partial c}\mathbb{E}\bigl[(Y-c)^2\bigr]=-2\mathbb{E}[Y]+2c=0
+\quad\Longrightarrow\quad
+c^*=\mathbb{E}[Y\mid X=x].
+\label{eq:conditional-mean}
+\end{equation}
+也就是说，在平方损失下，最优预测是条件均值。最小化 MSE 与最小化 RMSE 等价，因为
+\begin{equation}
+\arg\min_{\hat y}\sqrt{\frac1n\sum_i(y_i-\hat y_i)^2}
+=\arg\min_{\hat y}\frac1n\sum_i(y_i-\hat y_i)^2,
+\label{eq:rmse-equiv}
+\end{equation}
+平方根在非负区间严格单调，不改变最优解。对 GBDT，MSE 的负梯度是残差，因此每棵树拟合残差就能逐步降低 MSE；对线性模型，MSE 的驻点给出正规方程；对神经网络，MSE 对输出层的梯度是 $2(\hat y-y)/n$，直接驱动预测靠近真实值。这就是“最小化 MSE 能完成回归”的根本原因。
+
+\subsection{\code{log1p} 目标变换}
+
+直接对原始价格做 MSE 的问题是高价格样本的平方误差过大。例如真实值 571{,}230，预测 1{,}000，误差平方约 $3.25\times10^{11}$，相当于 3 万条普通样本的误差总和。\code{log1p} 变换把目标压缩为
+\begin{equation}
+z_i=\log(1+y_i),\qquad
+\hat z_i=f_\theta(x_i),\qquad
+\hat y_i=e^{\hat z_i}-1.
+\label{eq:log1p}
+\end{equation}
+训练时最小化
+\begin{equation}
+\mathcal{L}_{\log}(\theta)=\frac1n\sum_i\bigl(\log(1+y_i)-\hat z_i\bigr)^2.
+\label{eq:log-loss}
+\end{equation}
+它等价于在原始空间优化一种“相对误差”损失：高价格样本的绝对误差被压缩，低价样本不会被高价样本淹没。EDA 中偏度从 30.7750 降到 1.6000，说明变换后的分布更适合梯度优化。
+
+但 \cref{eq:log1p} 有一个关键问题：$\hat z_i$ 估计的是 $\mathbb{E}[\log(1+Y)\mid X=x]$，不是 $\mathbb{E}[Y\mid X=x]$。若 $Z=\log(1+Y)$ 近似正态 $N(\mu,\sigma^2)$，则
+\begin{equation}
+\mathbb{E}[Y\mid X=x]=e^{\mu+\sigma^2/2}-1,\qquad
+\text{median}(Y\mid X=x)=e^{\mu}-1.
+\label{eq:lognormal}
+\end{equation}
+直接 \code{expm1} 得到的是条件中位数，不是条件均值。平方损失的最优预测是均值，所以反变换会系统性低估，尤其是高方差样本。这就是第 6.4 节校准的动机。
+
+\subsection{温和幂变换}
+
+\code{log1p} 是对数变换，压缩很强；另一个极端是 $p=1$（原始价格），压缩为零。介于两者之间，可以用
+\begin{equation}
+z_i=y_i^{p},\qquad 0<p<1,\qquad
+\hat y_i=\hat z_i^{1/p}.
+\label{eq:power}
+\end{equation}
+$p=0.4$ 表示四次方根附近的温和压缩：它比 \code{log1p} 保留更多高价样本的相对排序，又比原始价格更稳定。$p$ 越小，越接近对数变换，Log-RMSE 通常更好；$p$ 越大，越接近原始价格，Raw-RMSE 通常更好。\cref{tab:power} 中 $p=0.2$ 的 Log-RMSE 最好，$p=0.4$ 的 Raw-RMSE 最好，正是这一权衡的体现。
+
+幂变换的反变换不是无偏的：$\mathbb{E}[\hat z^{1/p}]\ne(\mathbb{E}\hat z)^{1/p}$。因此不能指望它自动给出条件均值；它只是提供了一种“在偏差和方差之间调旋钮”的手段。最终选哪个 $p$，必须由交叉验证上的竞赛指标决定，而不是由变换本身的数学性质决定。
+
+\subsection{Jensen 不等式与无偏校准}
+
+对凸函数 $\varphi$，Jensen 不等式给出
+\begin{equation}
+\varphi\bigl(\mathbb{E}[Z]\bigr)\le\mathbb{E}\bigl[\varphi(Z)\bigr].
+\label{eq:jensen}
+\end{equation}
+取 $\varphi(z)=e^z$，得到
+\begin{equation}
+e^{\mathbb{E}[Z]}\le\mathbb{E}[e^{Z}].
+\label{eq:jensen-exp}
+\end{equation}
+因此，若模型输出的是 $\hat z\approx\mathbb{E}[Z]$，直接取 $e^{\hat z}$ 会小于 $\mathbb{E}[e^Z]$。差值由 $Z$ 的方差决定：方差越大，低估越严重。对价格这种长尾目标，高价位样本的 $Z$ 方差更大，所以直接反变换在奢侈品上尤其保守。
+
+一种经典的修正是 Duan 的 smearing estimator~\cite{duan}：
+\begin{equation}
+\hat{\mathbb{E}}[Y\mid x]
+=\frac1n\sum_{i=1}^{n}\exp\bigl(\hat z(x)+\hat\varepsilon_i\bigr),
+\label{eq:smearing}
+\end{equation}
+其中 $\hat\varepsilon_i$ 是训练残差。它用残差的经验分布近似误差项，适用于同方差近似。本文没有直接实现完整的 smearing，而是采用一个更简单的单参数缩放：
+\begin{equation}
+\hat y_{\text{cal}}=s\cdot\hat y,\qquad
+s=\arg\min_{s\in[1.00,1.10]}\mathrm{RMSE}\bigl(y_{\text{OOF,Fold1--4}},s\hat y_{\text{OOF,Fold1--4}}\bigr).
+\label{eq:scale}
+\end{equation}
+这是一个“一阶”校准：它只能修正整体水平，不能修正条件方差随价格变化的部分。v1 的 $s=1.045$，v2 的 $s=1.005$，v3 的 $s=1.000$。v3 不需要缩放，是因为 70\% 原始空间 + 30\% 对数空间的混合本身已经把整体水平拉回到 Raw-RMSE 较优的位置；再加缩放反而过拟合。
+
+\begin{warnbox}[校准的边界]
+校准不是“免费提升”。$s$ 是在 OOF 上选的，存在选择偏差；它也无法修复模型对某个高价样本的排序错误。对 id=114 的 Breitling（真实 571{,}230，预测 1{,}146.54），乘以 1.045 仍然是 1{,}198，离真实值差 570{,}032。真正的改进需要更好的品牌/型号先验、外部知识或图像信息，而不是一个全局缩放。
+\end{warnbox}
+
+\subsection{损失、目标变换与评价指标的关系}
+
+把本章内容总结成三句话：
+\begin{enumerate}
+  \item \textbf{训练损失决定模型学什么：}MSE 在变换空间等价于“让变换后的预测靠近变换后的真实值”；它不是原始空间 RMSE 的等价损失。
+  \item \textbf{目标变换决定误差如何分配：}\code{log1p} 让相对误差更重要，$y^p$ 在相对/绝对之间折中，原始价格让绝对误差更重要。
+  \item \textbf{反变换决定预测落在哪里：}\code{expm1} 给出中位数，Jensen 不等式说明它低于均值；校准只能修正整体偏差，不能恢复条件分布。
+\end{enumerate}
+这也解释了为什么本文要同时做目标变换、幂变换、融合和校准：它们分别处理“误差分配”“模型多样性”和“反变换偏差”，不是重复劳动。
+
+% ============================================================
+\section{最终结果与样例展示}
+% ============================================================
+
+\subsection{最终模型与本地指标}
+
+最终提交为 Ensemble v3（\code{sub\_20\_ensemble\_v3\_calibrated.csv}），它融合了 13 个可用单模。与最佳单模 CatBoost v2 相比，融合模型在 Log-RMSE、全 5 折 Raw-RMSE、Fold 1--4 Raw-RMSE 和 Public 上均有改善；Private 略高 3.93，但双榜均值低 78.62。
+
+\begin{table}[H]
+\centering\small
+\caption{最佳单模 CatBoost v2 与最终融合 v3 的对比}
+\label{tab:final-compare}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+指标 & CatBoost v2 & Ensemble v3 & 变化 \\
+\midrule
+Log-RMSE & 0.41583 & \best{0.40151} & $-0.01432$（$-3.44\%$）\\
+$R^2(\log)$ & 0.8497 & \best{0.8599} & $+0.0102$ \\
+全 5 折 Raw-RMSE & 5371.68 & \best{5347.91} & $-23.77$（$-0.44\%$）\\
+Fold 1--4 Raw-RMSE & 2285.88 & \best{2206.45} & $-79.43$（$-3.47\%$）\\
+Public Score & 2007.31215 & \best{1846.14633} & $-161.16582$（$-8.03\%$）\\
+Private Score & \best{2067.68218} & 2071.61700 & $+3.93482$（$+0.19\%$）\\
+双榜均值 & 2037.49717 & \best{1958.88167} & $-78.61550$（$-3.86\%$）\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.68\textwidth]{figures/pred_vs_actual_v3.png}
+\caption{Ensemble v3 在 OOF 上的对数空间真实值--预测值散点。红线为 $y=x$，$R^2(\log)=0.8599$。散点在低价段较紧，在 $\log(1+y)\approx 10$ 附近出现明显横向带状，对应奢侈品/高端家具的极端价格。}
+\label{fig:pred-actual}
+\end{figure}
+
+\cref{fig:pred-actual} 有两个值得注意的现象：
+\begin{enumerate}
+  \item 大部分点沿 $y=x$ 分布，说明模型对常规价格段的排序和幅度都较好；
+  \item 在 $\log(1+y)\approx 9.5$--$10.5$ 附近，真实值跨度很大而预测值集中，形成横向带状。这不是简单的“整体偏移”，而是模型无法区分同一价格带内不同奢侈品的具体档位；id=114、132、106 等样本正落在这一区域。
+\end{enumerate}
+
+\subsection{Kaggle 18 次提交全纪录}
+
+18 次提交大致分为四个阶段：第一阶段验证 Ridge、LightGBM、XGBoost、CatBoost、ResMLP 等单模，确认“树模型 + 原生类别/文本”是主线；第二阶段加入 DeepMM、ModernBERT、RealMLP，并尝试早期融合；第三阶段针对 Ridge、幂次目标、DeepMM、CatBoost 做定向调参，出现了 v2 崩盘和 v3 逆转；第四阶段把全部调优模型纳入 v3 融合，并用 Public/Private 双榜均值做最终选择。
+
+从分数波动可以直观看到“单模强不等于融合强”：DeepMM v1 的 Public 1843.68 已经很低，但 Private 2481.68；DeepMM v3 把 Private 拉回 2268.66；最终融合的 Public 1846.15、Private 2071.62，双榜更均衡。下表保留全部 18 次记录，包括失败版本，目的是让调参轨迹和负结果可复核，而不是只展示最好看的一次。
+
+\begin{landscape}
+\thispagestyle{empty}
+\begin{longtable}{@{}r p{6.8cm} p{7.2cm} r r r@{}}
+\caption{Kaggle 18 次补交记录（按实验阶段排列，不代表提交时间顺序）}
+\label{tab:submissions}\\
+\toprule
+\# & 提交文件 & 模型/方法 & Public & Private & 均值 \\
+\midrule
+\endfirsthead
+\toprule
+\# & 提交文件 & 模型/方法 & Public & Private & 均值 \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+1 & \code{sub\_01\_ridge\_baseline.csv} & Ridge v1 线性基线（$\alpha=0.5$） & 1891.35232 & 2519.83153 & 2205.59 \\
+2 & \code{sub\_14\_ridge\_v2.csv} & Ridge v2（小 $\alpha$ + 字符 n-gram） & \best{1862.04593} & 2440.66374 & 2151.35 \\
+3 & \code{sub\_02\_lgb.csv} & LightGBM（\code{log1p}，Optuna 15 轮） & 2128.10041 & 2156.53977 & 2142.32 \\
+4 & \code{sub\_03\_xgb.csv} & XGBoost（\code{log1p}，Optuna 8 轮） & 2279.18962 & 2220.51197 & 2249.85 \\
+5 & \code{sub\_04\_catboost.csv} & CatBoost v1（原生类别+文本，2{,}800 树） & 2049.91651 & 2108.27457 & 2079.10 \\
+6 & \code{sub\_17\_catboost\_v2.csv} & CatBoost v2（4{,}500 树充分收敛） & 2007.31215 & 2067.68218 & 2037.50 \\
+7 & \code{sub\_15\_lgb\_power\_v2.csv} & LightGBM-Pow v2（最优幂次） & 2084.06842 & \best{2063.80240} & 2073.94 \\
+8 & \code{sub\_05\_mlp.csv} & PyTorch 浅层实体嵌入 ResMLP & 1899.48518 & 2523.05132 & 2211.27 \\
+9 & \code{sub\_07\_deep\_multimodal\_nn.csv} & DeepMM v1（20k TF-IDF + SwiGLU） & 1843.68423 & 2481.67805 & 2162.68 \\
+10 & \code{sub\_16\_deep\_mm\_v2.csv} & DeepMM v2（强正则崩盘反例） & 2548.91778 & 3391.29474 & 2970.11 \\
+11 & \code{sub\_18\_04b\_deep\_mm\_v3.csv} & DeepMM v3（Wide\&Deep 逆转） & \best{1843.60928} & 2268.66045 & 2056.13 \\
+12 & \code{sub\_09\_modernbert.csv} & ModernBERT-base 端到端微调 & 2353.71793 & 2689.69842 & 2521.71 \\
+13 & \code{sub\_10\_realmlp.csv} & PyTabKit RealMLP-TD（2024） & 1973.63487 & 2706.13161 & 2339.88 \\
+14 & \code{sub\_final\_ensemble.csv} & 融合 v1（早期 6 模未校准） & 1975.04533 & 2133.90078 & 2054.47 \\
+15 & \code{sub\_06\_ensemble\_calibrated.csv} & 融合 v1（$s=1.045$ 校准） & 1935.30112 & 2064.91003 & 2000.11 \\
+16 & \code{sub\_12\_ensemble\_v2.csv} & 融合 v2（9 个可用单模，未校准） & 1858.08605 & 2114.42957 & 1986.26 \\
+17 & \code{sub\_13\_ensemble\_v2\_calibrated.csv} & 融合 v2（$s=1.005$ 校准） & 1855.02813 & 2108.51585 & 1981.77 \\
+18 & \code{sub\_20\_ensemble\_v3\_calibrated.csv} & 最终融合 v3（全部调优后 + 校准） & 1846.14633 & 2071.61700 & \best{1958.88} \\
+\end{longtable}
+\end{landscape}
+
+需要说明两点。第一，v2 的候选列表有 10 个模型，但 TabM-D 未完成，实际加载 9 个；日志中写的是“已加载 9 个异构单模”，本文按实际数量记录，不把 TabM 算入 v2。第二，所有分数均为 Late Submission 的 Public/Private 记录；比赛已结束，正式排名以 Kaggle 截图为准。
+
+\subsection{为什么最终选择 Ensemble v3}
+
+\begin{table}[H]
+\centering\small
+\caption{三种“最佳”及其取舍}
+\label{tab:best-tradeoff}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+版本 & Public & Private & 双榜均值 & 特点 \\
+\midrule
+DeepMM v3（最佳 Public） & \best{1843.60928} & 2268.66045 & 2056.13 & Public 最低，Private 偏高 \\
+LightGBM-Pow v2（最佳 Private） & 2084.06842 & \best{2063.80240} & 2073.94 & Private 最低，Public 偏高 \\
+Ensemble v3（最佳均值） & 1846.14633 & 2071.61700 & \best{1958.88} & 双榜最平衡 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+如果只看 Private，LightGBM-Pow v2 比 Ensemble v3 低 7.81（约 0.38\%）；但它的 Public 比 Ensemble v3 高 237.92（约 11.42\%），双榜均值高 115.05（约 5.55\%）。单模对数据切分和随机种子更敏感，DeepMM v3 的 Public/Private 差距 425.05，LightGBM-Pow v2 的差距只有 20.27，但二者的均值都不如融合。综合“双榜均值 + 跨模型稳定性 + Public 不偏科”，本文选择 Ensemble v3。若比赛只按 Private 单一指标排名，则应选 LightGBM-Pow v2；这一点在报告中明确说明，避免“唯 Public”或“唯 Private”的误导。
+
+\subsection{输入/输出样例}
+
+\cref{tab:io-examples} 展示 5 条验证集样本与 3 条测试集样本。表中的“商品名/类目/品牌/pack”只是可读字段，模型实际输入是 204 维向量；完整样例（含更多字段）见 \code{outputs/report\_io\_examples\_v3.csv}。
+
+\begin{table}[H]
+\centering\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\caption{最终模型的输入与输出样例（价格单位：Rs.）}
+\label{tab:io-examples}
+\begin{tabularx}{\textwidth}{@{}p{0.8cm}p{0.8cm}>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{3.6cm}p{1.7cm}rrr@{}}
+\toprule
+类型 & id & 商品名（清洗后，截断） & 类目（截断） & 品牌 & pack & 预测 & 真实 \\
+\midrule
+验证 & 6666 & Smartcraft Generic Netted Art Cloth Pencil Box & Toys \& School Supplies > School Supplies > Geometry \& Pencil Boxes & \code{\_\_missing\_\_} & 1.0 & 61.53 & 41.00 \\
+验证 & 17360 & Gran Cotton Bath Towel & Home Furnishing > Bath Linen > Towels & gran & 1.0 & 504.80 & 550.00 \\
+验证 & 7520 & Amardeep PP Collapsible Wardrobe & Furniture > Kids Room Furniture > Kids Storage > Collapsible Wardrobes & amardeep & 1.0 & 4465.23 & 2500.00 \\
+验证 & 11367 & Furnstyl Maxwell Fabric 1 Seater Sofa & Furniture > Living Room > Sofas \& Sectionals & furnstyl & 1.0 & 20099.33 & 18000.00 \\
+验证 & 11460 & Durian Laze/3 Leather 3 Seater Sofa & Furniture > Living Room > Sofas \& Sectionals & durian & 1.0 & 75702.70 & 141375.00 \\
+\midrule
+测试 & 18207 & Zikrak Exim Women Wedges & Zikrak Exim Women Wedges & zikrak exim & 2.0 & 790.00 & --- \\
+测试 & 6951 & ETTI Wood Necklace & Jewellery > Necklaces \& Chains > Necklaces & etti & 1.0 & 212.83 & --- \\
+测试 & 4266 & Vinnis Pretty Please Metal, Acrylic, Alloy Necklace & Jewellery > Necklaces \& Chains > Necklaces & vinnis & 1.0 & 326.53 & --- \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+从样例可以看出：
+\begin{itemize}
+  \item 低价文具（id=6666）预测 61.53、真实 41.00，绝对误差 20.53，相对误差不小，但绝对金额很小；这类样本对 RMSE 影响有限。
+  \item 毛巾（id=17360）预测 504.80、真实 550.00，误差 45.20，说明常规家居用品的量级把握较好。
+  \item 衣柜（id=7520）预测 4465.23、真实 2500.00，高估 1965.23；沙发（id=11367）预测 20099.33、真实 18000.00，高估 2099.33。家具类目内部价格跨度大，类目均值不足以区分具体材质/尺寸。
+  \item 高端沙发（id=11460）预测 75702.70、真实 141375.00，低估 65672.30；这与 Fold 0 的 Durian 沙发错误同源——模型知道它是高端家具，但不知道具体高到什么档位。
+  \item 测试集样例没有真实值，只能展示输出格式；三条预测均在合理价格区间，且 \code{id} 与 \code{sample\_submission} 对齐。
+\end{itemize}
+
+\subsection{误差诊断：Fold 0 的四条奢侈品}
+
+最终融合的 OOF 误差最大 6 条如 \cref{tab:errors} 所示。这些预测是按 \code{train\_09\_ensemble\_v3.py} 的权重复算得到的，与日志中的 0.40151 完全一致。
+
+\begin{table}[H]
+\centering\small
+\caption{Ensemble v3 的 OOF 最大误差样本}
+\label{tab:errors}
+\begin{tabularx}{\textwidth}{@{}rrrrX@{}}
+\toprule
+id & 真实价格 & 预测价格 & 绝对误差 & 说明 \\
+\midrule
+114 & 571{,}230 & 1{,}146.54 & 570{,}083.46 & Breitling 手表，品牌缺失 \\
+132 & 201{,}000 & 818.94 & 200{,}181.06 & Cartier 手表，品牌缺失 \\
+7895 & 116{,}292 & 598.30 & 115{,}693.70 & Audeze 耳机，标题仍有噪声 \\
+106 & 107{,}750 & 875.30 & 106{,}874.70 & TAG Heuer 手表，品牌缺失 \\
+11583 & 162{,}825 & 67{,}211.00 & 95{,}614.00 & Durian 真皮沙发 \\
+11460 & 141{,}375 & 75{,}702.70 & 65{,}672.30 & Durian 真皮沙发 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+这 4 条奢侈品（id=114、132、7895、106）都在 Fold 0，且训练集中几乎没有同品牌/同型号的邻居。它们对总平方误差的贡献为 \best{85.5\%}：
+\begin{itemize}
+  \item 全 5 折 OOF Raw-RMSE 为 5347.91；
+  \item 去掉这 4 条后，OOF Raw-RMSE 降到 2034.13；
+  \item 再去掉 id=11583、11460 两条沙发后，降到 1814.83；
+  \item 而 Fold 1--4 的 Raw-RMSE 为 2206.45。
+\end{itemize}
+这组数字解释了为什么“全 5 折 Raw-RMSE 5300+”看起来很差，但 Kaggle 线上分数在 1800--2100：线上测试集不一定包含如此极端的孤立奢侈品，且 Fold 0 的 4 条样本把本地 RMSE 拉高了。反过来，这也提醒我们：不能为了让这 4 条样本好看而牺牲大多数商品，否则会过拟合本地验证。
+
+从建模角度，这 4 条样本的困难在于：
+\begin{enumerate}
+  \item 品牌列缺失，标题中的 \code{Breitling}/\code{Cartier}/\code{TAG Heuer} 虽然被解密，但模型没有外部品牌价格知识；
+  \item 训练集中同品牌样本极少，目标编码的平滑项 $m=10$ 会把它们拉回类目均值；
+  \item 价格 571{,}230 与类目均值相差两个数量级，树模型的叶子值很难外推到这个区间；
+  \item 这些样本在 Fold 0 中“孤立”，任何模型都无法从 12{,}749 条训练样本中学到可靠映射。
+\end{enumerate}
+可行的改进包括引入外部品牌/型号价格表、商品图片、更多同品牌样本，或对超高价样本单独建一个“奢侈品识别 + 档位回归”子模型；但在当前数据条件下，强行拟合这 4 条会让常规商品变差，因此本文没有这样做。
+
+\subsection{局限性与改进方向}
+
+本实验的主要局限：
+\begin{itemize}
+  \item \textbf{单次划分：}只使用一个 80/20 的训练/测试划分和一个固定 5 折，未做多随机种子重复；线上分数会受划分随机性影响。
+  \item \textbf{无外部数据：}没有使用品牌价格表、商品图片、评论或外部电商数据；对孤立奢侈品的预测能力有限。
+  \item \textbf{文本还原仍有残留：}如 id=7895 的标题 \code{Fzijej Qhi2 Ns Gfrgtt...} 仍未被完全还原，说明固定阈值和字母频率打分对短文本/专有名词不够强。
+  \item \textbf{高基数类目：}测试集只有 44.30\% 的完整类目在训练集中出现过，目标编码和叶节点特征对未见类目的帮助有限。
+  \item \textbf{融合与校准的选择偏差：}权重和 $s$ 在 OOF 上选择，虽然用了嵌套折，仍可能对本地分布轻微过拟合。
+  \item \textbf{TabM-D 未完成：}受高基数特征和 6 GB 显存限制，TabM-D 训练被中止，最终融合少了这一个候选。
+\end{itemize}
+未来可以尝试：多随机种子/多折重复、品牌词典与外部价格先验、图片多模态、对超高价样本的专用模型、分位数/稳健损失、完整 TabM-D 与 stacking。最重要的一点是：先把数据清洗和验证协议做扎实，再考虑更复杂的模型。
+
+% ============================================================
+\section{个人总结与感悟}
+% ============================================================
+
+\subsection{数据清洗就是建模}
+
+这次实验给我最大的冲击是：最有价值的“模型改进”发生在模型之前。最开始看到 \code{JROGHQ JLUO} 这样的标题，很容易把它当成普通噪声，直接删掉或用默认停用词处理；但当我逐条对比解密前后的文本，发现 \code{JROGHQ JLUO} 就是 \code{GOLDEN GIRL}，\code{Euhlwolqj} 就是 \code{Breitling} 时，才意识到数据清洗不是“预处理杂活”，而是决定模型能不能看到品牌、型号、材质的关键步骤。凯撒解密、Ruby 解析、多级类目拆分这三件事，任何一件做错，后面的特征工程和调参都建立在错误的信息上。
+
+同样，\code{specs} 的 Ruby 哈希语法让我第一次认真体会到“数据格式不是理所当然的”。标准 JSON 解析 100\% 失败，不是数据坏了，而是解析器假设错了。把 \code{=>} 换成 \code{:}、把 \code{nil} 换成 \code{null}，再写正则回退，问题就解决了。这个经验比记住某个模型参数更有用：遇到解析失败，先问“数据的真实语法是什么”，而不是急着删列。
+
+\subsection{实验设计比模型堆叠更重要}
+
+我一开始也有“多上几个模型就能涨分”的想法，但消融实验很快打脸：LightGBM 从 19 维基础特征到 204 维完整特征，Log-RMSE 从 0.56230 降到 0.45815，而 Optuna 调参只再降 0.00881。也就是说，特征工程贡献了大部分收益，调参只是锦上添花。反过来，DeepMM v2 的失败也说明：如果正则化把有用信息过滤掉，模型再深、训练再久也没用。
+
+另一个重要教训是“不要只看一个指标”。Ridge v2 的本地 Log-RMSE 比 v1 差，但 Kaggle Public/Private 都更好；LightGBM-Pow 的 $p=0.2$ 在 Log-RMSE 上最好，$p=0.4$ 在 Raw-RMSE 上最好；DeepMM v3 的 Log-RMSE 和 Private 很好，但全 5 折 Raw-RMSE 反而比 v1 高。若只盯一个数，很容易做出错误选择。后来我养成了同时看 Log-RMSE、Raw-RMSE、Fold 1--4 Raw-RMSE、Public/Private 和误差分布的习惯，这比多训一个模型更有帮助。
+
+\subsection{本地 CV 不是排行榜}
+
+Fold 0 的 4 条奢侈品给我上了一课：它们贡献了 85.5\% 的平方误差，让全 5 折 Raw-RMSE 从 2034.13 膨胀到 5347.91。如果只看这个数，会以为模型很差；但看 Fold 1--4 和线上分数，模型其实在常规商品上表现不错。反过来，也不能因为本地 CV 好就认为线上一定好——Ridge v2 和 DeepMM v3 都出现了本地/线上错位。排行榜是另一个“验证集”，但它不能替代本地诊断；两者要一起看，且要警惕用 Public 反复调参造成的过拟合。
+
+\subsection{工程能力与时间管理}
+
+18 次提交、18 个日志、13 个单模、5 折 × 多模型，靠的不是一次性写个大脚本，而是“小步快跑 + 缓存 + 日志”。\code{utils\_log.py} 让每条日志都有时间戳和 UTF-8 编码；\code{tabular\_fold\_cache.pkl} 让 XGBoost/CatBoost/MLP 复用同一套特征；\code{cat\_v2\_fold\_*.npz} 让 CatBoost 可以断点续跑；\code{report\_io\_examples\_v3.csv} 让报告样例不用手工抄。这些工程细节不直接涨分，但决定了实验能不能在截止日期前复现。
+
+如果重做一次，我会更早固定验证协议，先做小规模 baseline，再做特征消融，最后才上大模型；会把每次提交的动机、分数、失败原因记在一个表里，而不是事后从日志里翻；会预留更多时间给错误分析和报告，而不是把时间全花在调参上。
+
+\subsection{单人完成说明}
+
+本项目由\StudentName{}单人独立完成，未组队。数据审计、凯撒解密与 Ruby 解析、204 维特征工程、13 个单模训练与调参、融合校准、日志整理和 LaTeX 报告均由本人完成。单人工作的好处是实验链路一致、改动可追溯；代价是并行度有限，ModernBERT、CatBoost 等耗时模型只能串行运行，因此我把验证协议、特征缓存和日志放在优先位置，尽量减少重复训练。后续若扩大实验规模，也会沿用同一套折划分和日志规范。
+
+% ============================================================
+\section{代码、日志与复现说明}
+% ============================================================
+
+\subsection{目录与文件清单}
+
+\begin{table}[H]
+\centering\small
+\caption{项目目录与交付物}
+\label{tab:files}
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}X@{}}
+\toprule
+路径 & 内容 \\
+\midrule
+\code{src/} & 18 个 Python 脚本：EDA、预处理、特征工程、单模训练、调参、融合 \\
+\code{logs/} & 18 个 UTF-8 日志，每条记录带 \code{YYYY-MM-DD HH:MM:SS - LEVEL - message} 时间戳 \\
+\code{outputs/} & 图表、样例表、OOF/测试预测、折划分与特征缓存 \\
+\code{submissions/} & 18 个提交 CSV，最终文件为 \code{sub\_20\_ensemble\_v3\_calibrated.csv} \\
+\code{data/} & 原始 \code{train.csv}、\code{test.csv}、\code{sample\_submission.csv} \\
+\code{README.md} & 环境、目录、运行与日志说明 \\
+\code{report\_latex/} & 本报告的 LaTeX 源码、图片与样例表 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{运行环境}
+
+\begin{table}[H]
+\centering\small
+\caption{本地运行环境}
+\label{tab:env}
+\begin{tabularx}{\textwidth}{@{}p{4.0cm}X@{}}
+\toprule
+项目 & 配置 \\
+\midrule
+操作系统 & Windows 11 \\
+CPU / 内存 & 13th Gen Intel Core i7-13620H（10 核 16 线程）/ 16 GB \\
+GPU & NVIDIA GeForce RTX 4050 Laptop GPU，6 GB 显存，CUDA 可用 \\
+Python & 3.13.5（Anaconda \code{base}）\\
+关键库 & numpy 2.1.3、pandas 2.2.3、scikit-learn 1.6.1、scipy 1.15.3、matplotlib 3.10.0、seaborn 0.13.2、torch 2.11.0+cu126、lightgbm 4.7.0、xgboost、catboost、optuna、transformers $\ge$ 4.48.0、pytabkit \\
+日志 & Python 标准库 \code{logging}，文件 + 控制台双输出，UTF-8 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{实验流程}
+
+实验按“数据审计 → 预处理与特征工程 → 单模训练 → 定向调参与消融 → 融合与校准”的顺序进行。所有模型共用同一份 5 折划分；单模完成后保存 OOF 与测试预测，再进入融合。具体脚本、参数和日志文件见 \code{src/} 与 \code{logs/}。
+
+\subsection{日志规范与摘录}
+
+所有脚本通过 \code{src/utils\_log.py} 的 \code{get\_logger} 创建日志，格式为：
+\begin{quote}\ttfamily\small
+\%(asctime)s - \%(levelname)s - \%(message)s
+\end{quote}
+日期格式为 \code{\%Y-\%m-\%d \%H:\%M:\%S}，文件以 UTF-8 写入，Windows 控制台也做了 \code{reconfigure(encoding='utf-8')}，避免中文乱码。每条日志都有时间戳，满足课程“每条 log 均需带精确时间”的要求。
+
+\begin{logbox}
+2026-12-06 19:20:59 - INFO - ========== 1. 已加载 13 个异构单模横向对比 ==========\\
+2026-12-06 19:20:59 - INFO -   CatBoost v2 (4500树) | Log-RMSE=0.41583 | R2(log)=0.8497 | Raw-RMSE(全5折)= 5371.68 | Raw-RMSE(Fold1~4)=2285.88\\
+2026-12-06 19:21:01 - INFO -   --> [sub\_20\_ensemble\_v3\_calibrated (s=1.000)] Log-RMSE=0.40151 | Raw-All=5347.91 | Raw-Fold1~4=2206.45\\
+2026-12-06 19:21:02 - INFO -   [Val id=11460] ... 预测=75702.70 | 真实=141375.00
+\end{logbox}
+
+\begin{logbox}
+2026-12-01 14:43:49 - INFO -   [Stage 4: +嵌套目标编码与交互 (全部特征)] (204特征) -> Log-RMSE=0.45815 | Raw-RMSE=5433.0184\\
+2026-12-01 15:09:24 - INFO - Optuna 最优参数: \{'learning\_rate': 0.02309218002560548, 'num\_leaves': 122, 'max\_depth': 12, ...\}\\
+2026-12-01 15:12:47 - INFO - 最终 5-Fold OOF Log-RMSE : 0.44934\\
+2026-12-01 15:12:47 - INFO - 最终 5-Fold OOF Raw-RMSE : 5430.6138
+\end{logbox}
+
+完整日志见 \code{logs/}，其中 \code{18\_ensemble\_v3.log} 包含全部单模指标、三种融合权重和最终样例；\code{05\_lgb.log} 包含四阶段消融和 15 轮 Optuna；\code{17\_tune\_04b\_deep\_mm\_v3.log} 包含 v3 的调参与 5 折训练；\code{16\_tune\_catboost.log} 包含 CatBoost v2 的逐 500 棵树验证曲线。
+
+\subsection{代码与日志说明}
+
+本项目的 Python 脚本、日志、图表和提交文件均由本人在本地运行生成；第三方库（LightGBM、XGBoost、CatBoost、PyTorch、Transformers、PyTabKit 等）按开源许可证使用，并在参考文献中列出。报告中的数值均来自 \code{logs/} 与 \code{outputs/}；第 7.5 节按最终融合权重复算的 OOF 预测已在正文注明。完整代码见 \code{src/}，运行日志见 \code{logs/}，最终提交文件见 \code{submissions/}。
+
+% ============================================================
+% 附录
+% ============================================================
+\appendix
+\section{Kaggle 提交记录补充截图}
+\label{app:kaggle}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/2.png}
+\caption{Kaggle 提交记录第二屏（2.png）：从 \code{sub\_13} 继续向下到 \code{sub\_04}，与第一屏在 \code{sub\_13} 附近有少量重叠。}
+\label{fig:kaggle-2}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/3.png}
+\caption{Kaggle 提交记录第三屏（3.png）：从 \code{sub\_06} 继续向下到 \code{sub\_01}，与第二屏在 \code{sub\_06}、\code{sub\_05}、\code{sub\_04} 附近有少量重叠；截图右下角为 Windows 截图工具的提示浮层，不影响分数阅读。}
+\label{fig:kaggle-3}
+\end{figure}
+
+% ============================================================
+% 参考文献
+% ============================================================
+\begin{thebibliography}{99}
+\addcontentsline{toc}{section}{参考文献}
+
+\bibitem{kaggle}
+Geekhaven AI/ML Wing.
+\newblock Geekhaven AI/ML Wing Selection Contest 2026.
+\newblock Kaggle, 2026.
+\newblock \url{https://www.kaggle.com/competitions/geekhaven-ai-ml-wing-selection-contest-2026}
+
+\bibitem{friedman}
+J.~H. Friedman.
+\newblock Greedy function approximation: A gradient boosting machine.
+\newblock \emph{Annals of Statistics}, 29(5):1189--1232, 2001.
+
+\bibitem{lightgbm}
+G.~Ke, Q.~Meng, T.~Finley, T.~Wang, W.~Chen, W.~Ma, Q.~Ye, and T.-Y. Liu.
+\newblock LightGBM: A highly efficient gradient boosting decision tree.
+\newblock In \emph{NeurIPS}, 2017.
+
+\bibitem{xgboost}
+T.~Chen and C.~Guestrin.
+\newblock XGBoost: A scalable tree boosting system.
+\newblock In \emph{KDD}, 2016.
+
+\bibitem{catboost}
+L.~Prokhorenkova, G.~Gusev, A.~Vorobev, A.~V. Dorogush, and A.~Gulin.
+\newblock CatBoost: Unbiased boosting with categorical features.
+\newblock In \emph{NeurIPS}, 2018.
+
+\bibitem{modernbert}
+B.~Warner, A.~Chaffin, B.~Clavi\'e, et al.
+\newblock Smarter, better, faster, longer: A modern bidirectional encoder for fast, memory efficient, and long context finetuning and inference.
+\newblock arXiv:2412.13663, 2024.
+
+\bibitem{realmlp}
+D.~Holzm\"uller, L.~Grinsztajn, and I.~Steinwart.
+\newblock Better by default: Strong pre-tuned MLPs and boosted trees on tabular data.
+\newblock In \emph{NeurIPS}, 2024. arXiv:2407.04491.
+
+\bibitem{duan}
+N.~Duan.
+\newblock Smearing estimate: A nonparametric retransformation method.
+\newblock \emph{Journal of the American Statistical Association}, 78(383):605--610, 1983.
+
+\end{thebibliography}
+
+\end{document}
